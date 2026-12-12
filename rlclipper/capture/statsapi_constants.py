@@ -29,12 +29,24 @@ CMD_CHANGE_POV: Final = "ChangePOV"  # {"Focus": "<joueur>", "Perspective": "<vu
 CMD_SET_HUD_VISIBILITY: Final = "SetHUDVisibility"  # {"bVisible": false}
 CMD_SET_MATCH_PAUSED: Final = "SetMatchPaused"  # {"bPaused": true}
 
-# TODO(spike, jour 3) : valeurs acceptées par ChangePOV.Perspective.
-# Correspondance avec Shot.pov ("player" | "ballcam" | "free") à remplir.
+# Observé au spike (12/12/2026) : valeurs de ChangePOV.Perspective acceptées, avec le nom de la
+# vue dans le menu du replay (jeu en français). « Réalisateur » : nom interne non trouvé.
+# Refusées : Default, BallCam, Player, Director, Directors, DirectorCam, FreeCam, Free, Auto, Car...
+PERSPECTIVE_VALUES: Final[dict[str, str]] = {
+    "PlayerView": "Vue du joueur",
+    "AutoCam": "Caméra Auto",
+    "Fly": "Vol",
+    "SoftAttach": "Fixation souple",
+    "HardAttach": "Fixation dur",
+}
+
+# Correspondance avec Shot.pov. Pas de ballcam parmi les vues du replay ; `{"Focus": n}` seul
+# remet la vue joueur sur le joueur n. La caméra « Vol » existe mais aucune commande ne règle
+# sa position ni son angle : caméra libre non pilotable.
 PERSPECTIVES: Final[dict[str, str | None]] = {
-    "player": None,
+    "player": "PlayerView",
     "ballcam": None,
-    "free": "Fly",  # observé au spike : vue « Vol » (caméra libre) ; seule valeur acceptée sur 22
+    "free": "Fly",
 }
 
 # Observé au spike (12/12/2026) : Focus = entier, le `Shortcut` du joueur

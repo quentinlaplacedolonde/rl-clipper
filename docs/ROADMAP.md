@@ -17,7 +17,7 @@ Livrables : `spike/spike_statsapi.py` (~200 lignes), traces `spike/traces/*.json
 
 - [ ] Jour 1 🎮 — Activer la Stats API (`PacketSendRate=30` dans `TAStatsAPI.ini`, relancer le jeu). Client WebSocket (`ws://127.0.0.1:49124`) qui journalise tous les messages en JSONL. Partie hors ligne puis en ligne. → liste des événements reçus et fréquence.
 - [x] Jour 2 🎮 — `LoadReplay`, `SeekReplay` (par `Frame` puis `TimeSeconds`), `SetGameSpeed`, EAC actif (lancement normal). → pour chaque commande : acceptée / ignorée / refusée, délai de confirmation via `UpdateState`. Vérifier si `Game.Frame` = frames lues par subtr-actor-py.
-- [ ] Jour 3 🎮 — `ChangePOV` : relever les valeurs de `Perspective` et le format de `Focus` qui marchent ; `SetHUDVisibility`, `SetMatchPaused`. → remplir `rlclipper/capture/statsapi_constants.py` ; caméra libre pilotable ou non.
+- [x] Jour 3 🎮 — `ChangePOV` : relever les valeurs de `Perspective` et le format de `Focus` qui marchent ; `SetHUDVisibility`, `SetMatchPaused`. → remplir `rlclipper/capture/statsapi_constants.py` ; caméra libre pilotable ou non.
 - [ ] Jour 4 🎮 — Enregistrement ffmpeg (`ddagrab`) d'un but (`spike_statsapi.py record`), mesure de `offset_s` et `drift_s` sur 10 plans. → précision de coupe ± 0,2 s confirmée ou non ; son du jeu capté ou non ; taille disque par minute de rush.
 - [ ] Jour 5 🎮 — Si refus aux jours 2–3 : refaire avec le jeu lancé sans EAC (hors ligne, dédié au rendu). Sinon : refaire le jour 4 avec `gdigrab` pour comparer. → mode retenu documenté.
 - [ ] Remplir `spike/RESULTS.md`, copier les traces dans `tests/fixtures/statsapi_traces/` pour les tests de contrat.
@@ -91,7 +91,8 @@ Semaine 3 — interface
 Reprises des documents ; à compléter au fil de l'eau. Ne pas coder de réponse supposée.
 
 - [x] Les commandes de replay de la Stats API fonctionnent-elles avec EAC actif ? → **oui** (spike du 12/12/2026)
-- [ ] Quelles valeurs accepte `ChangePOV.Perspective`, quel format pour `Focus`, et existe-t-il une caméra libre pilotable ? (spike, jour 3)
+- [x] Quelles valeurs accepte `ChangePOV.Perspective`, quel format pour `Focus`, et existe-t-il une caméra libre pilotable ? → `PlayerView`, `AutoCam`, `Fly`, `SoftAttach`, `HardAttach` ; `Focus` = `Shortcut` entier ; caméra libre non pilotable, pas de ballcam
+- [ ] HUD : `SetHUDVisibility` masque score et chrono mais **pas la barre d'avancement du replay ni le nom du joueur suivi**. Les cacher autrement (réglage du jeu ?) ou recadrer au montage ?
 - [x] `Game.Frame` pendant un replay correspond-il exactement aux frames lues par subtr-actor-py ? → **oui, identique** ; `TimeSeconds` = chrono, à ne pas utiliser pour sauter
 - [ ] `get_stats_events` de subtr-actor-py expose-t-il les arrêts et les tirs ? (phase 2)
 - [ ] Le jeu sauvegarde-t-il automatiquement les replays, ou faut-il le faire à la main après chaque partie ?

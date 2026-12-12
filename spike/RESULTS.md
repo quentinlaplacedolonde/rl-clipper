@@ -40,12 +40,12 @@ Structure réelle de `UpdateState.Data.Game` (coller un exemple) :
 | SeekReplay (TimeSeconds) | `{"TimeSeconds": 120}` | acceptée mais **sens inconnu** : arrivée frame 3606 (temps 195,7 s, chrono 169), ni temps 120 ni chrono 120 | ≈ 0,5 s | | **Ne pas utiliser** |
 | SetGameSpeed | `{"Speed": 0.5}` puis `{"Speed": 1.0}` | **acceptée** : 11 frames/s réelles à 0,5 contre 22 à 1,0 | < 0,1 s | | |
 | ChangePOV | `{"Focus": 5}` (entier = `Shortcut` du joueur) | **acceptée** : `Game.Target.Shortcut` passe à 5 | < 3 s | | `{"Focus": "6"}` (texte) : cible perdue (`Target.Shortcut` = null) ; `{}` sans effet |
-| SetHUDVisibility | `{"bVisible": false}` | reçue (journal : `StatsAPI: CommandJson=…`) ; effet à l'écran à confirmer | — | | |
+| SetHUDVisibility | `{"bVisible": false}` | **acceptée** : score et chrono masqués. **Restent affichés : la barre d'avancement du replay et le nom du joueur suivi** | — | | Gênant pour un clip propre : à résoudre (recadrage, autre réglage) |
 | SetMatchPaused | `{"bPaused": true}` puis `false` | **acceptée** : frame figée à 5290 pendant 4 s, puis reprise | < 0,1 s | | |
 
 - **Toute commande reçue est écrite dans `Launch.log`** (`StatsAPI: CommandJson=(…)`), avec l'erreur éventuelle : c'est le meilleur moyen de diagnostic. Le journal est écrit par paquets (plusieurs dizaines de secondes de retard).
 - **`Data` des événements entrants est une chaîne JSON** (double encodage), à décoder une seconde fois.
-- Valeurs de `Perspective` qui marchent : à tester (effet visible seulement à l'écran)
+- Valeurs de `Perspective` qui marchent : **`Fly`** = vue « Vol » (caméra libre) ; `Focus` et `Perspective` s'envoient ensemble ou séparément, un message sans aucun des deux est refusé (`missing Focus or Perspective`). **Refusées** (`unknown Perspective`) : Default, BallCam, Ballcam, Player, Director, FreeCam, Free, Spectator, Auto, Car, Ball, Follow, Chase, Cinematic, Overhead, Behind, FirstPerson, TopDown, Static, Goal
 - Format de `Focus` : **entier = `Shortcut`** du joueur (présent dans `UpdateState.Players[].Shortcut` et `Game.Target.Shortcut`)
 - Caméra libre pilotable (position, angle) : à tester
 - `Game.Frame` = frames de subtr-actor-py : **oui, identique** (9 points comparés, frames 44 à 4068). `Game.Elapsed` = `time` de la frame du fichier (± 0,03 s), `Game.TimeSeconds` = chrono restant (`seconds_remaining`). Le replay n'est **pas** à 30 frames/s : 8305 frames pour 439,9 s (≈ 19 à 22 frames/s, variable) malgré `RecordFPS = 30`.

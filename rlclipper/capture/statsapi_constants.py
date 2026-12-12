@@ -34,7 +34,7 @@ CMD_SET_MATCH_PAUSED: Final = "SetMatchPaused"  # {"bPaused": true}
 PERSPECTIVES: Final[dict[str, str | None]] = {
     "player": None,
     "ballcam": None,
-    "free": None,  # peut ne pas exister : caméra libre pilotable non confirmée
+    "free": "Fly",  # observé au spike : vue « Vol » (caméra libre) ; seule valeur acceptée sur 22
 }
 
 # Observé au spike (12/12/2026) : Focus = entier, le `Shortcut` du joueur

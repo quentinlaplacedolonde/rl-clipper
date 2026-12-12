@@ -18,6 +18,10 @@ config.toml
 tests/fixtures/replays/*
 !tests/fixtures/replays/.gitkeep
 tests/snapshot/__snapshots__/
+# Traces brutes du spike (pseudos des joueurs) : à anonymiser avant de les copier dans
+# tests/fixtures/statsapi_traces/.
+spike/traces/*
+!spike/traces/.gitkeep
 
 # Données de travail et sorties
 *.mkv

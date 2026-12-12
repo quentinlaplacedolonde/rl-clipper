@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import contextlib
 import json
 import re
 import subprocess
@@ -83,21 +84,34 @@ def game_field(msg: Any, key: str) -> Any:
 
 
 async def listen(seconds: float | None) -> None:
+    """Journalise tout jusqu'à Ctrl+C (ou --seconds), puis affiche le bilan par événement."""
     trace = Trace()
     counts: dict[str, int] = {}
-    print(f"Connexion à {URL} ... trace : {trace.path}")
-    async with websockets.connect(URL) as ws:
-        start = time.monotonic()
-        async for raw in ws:
-            msg = parse(raw)
-            trace.write("in", msg)
-            name = msg.get("Event", "?") if isinstance(msg, dict) else "?"
-            counts[name] = counts.get(name, 0) + 1
-            if name != "UpdateState":
-                print(f"{name}: {json.dumps(msg, ensure_ascii=False)[:200]}")
-            if seconds and time.monotonic() - start > seconds:
-                break
-    print("Événements reçus :", json.dumps(counts, indent=2))
+    print(f"Connexion à {URL} ... trace : {trace.path}  (Ctrl+C pour arrêter)")
+    start = time.monotonic()
+    try:
+        async with websockets.connect(URL) as ws:
+            print("Connecté. Les événements autres que UpdateState s'affichent ici.")
+            start = time.monotonic()
+            async for raw in ws:
+                msg = parse(raw)
+                trace.write("in", msg)
+                name = msg.get("Event", "?") if isinstance(msg, dict) else "?"
+                counts[name] = counts.get(name, 0) + 1
+                if counts[name] == 1 or name != "UpdateState":
+                    print(f"{name}: {json.dumps(msg, ensure_ascii=False)[:300]}")
+                if seconds and time.monotonic() - start > seconds:
+                    break
+    except OSError as e:
+        print(f"Connexion impossible ({e}). Jeu lancé ? PacketSendRate > 0 ? Jeu relancé après ?")
+    except (asyncio.CancelledError, KeyboardInterrupt):
+        pass
+    finally:
+        elapsed = max(time.monotonic() - start, 1e-9)
+        print(f"\nDurée : {elapsed:.0f} s. Événements reçus (nombre, par seconde) :")
+        for name, n in sorted(counts.items(), key=lambda kv: -kv[1]):
+            print(f"  {name:<20} {n:>7}  {n / elapsed:6.1f}/s")
+        print(f"Trace : {trace.path}")
 
 
 async def send(command: str, data: dict[str, Any], watch_s: float) -> None:
@@ -223,7 +237,8 @@ def main() -> None:
     p_rec.add_argument("--audio-device", default=None, help="périphérique dshow (son du jeu)")
     args = ap.parse_args()
     if args.cmd == "listen":
-        asyncio.run(listen(args.seconds))
+        with contextlib.suppress(KeyboardInterrupt):
+            asyncio.run(listen(args.seconds))
     elif args.cmd == "record":
         asyncio.run(record(args))
     else:

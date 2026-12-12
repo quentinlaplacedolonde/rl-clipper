@@ -18,7 +18,7 @@ connect_timeout_s = 5
 command_confirm_timeout_s = 3
 
 [capture]
-recorder = "obs"             # ou "ffmpeg"
+recorder = "ffmpeg"          # ou "obs" (option, demande OBS 30+)
 pre_roll_s = 1.0
 countdown_s = 5
 max_drift_s = 0.5

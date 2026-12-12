@@ -9,7 +9,7 @@ Légende : `[ ]` à faire · `[x]` fait · 🎮 demande le PC Windows avec Rocke
 - [x] `git init`, premier commit du kit, `git lfs install` et `git lfs track "tests/fixtures/replays/*.replay"`.
 - [x] `uv sync` puis `uv run pytest` : la suite de départ passe.
 - [x] CI GitHub Actions verte (ruff, mypy, pytest sur Windows et Ubuntu).
-- [ ] 🎮 Installer OBS 30+, activer obs-websocket (port 4455, mot de passe), noter le mot de passe dans `config.toml` (copié depuis `config.example.toml`, hors Git).
+- [x] ~~🎮 Installer OBS 30+~~ → abandonné (décision du 12/12/2026 : ffmpeg par défaut). ffmpeg 9.1 (build gyan.dev, avec `ddagrab`) installé via `winget install Gyan.FFmpeg`.
 
 ## Phase 1 · Spike EAC et Stats API (1 semaine) — décide de tout le projet
 
@@ -18,8 +18,8 @@ Livrables : `spike/spike_statsapi.py` (~200 lignes), traces `spike/traces/*.json
 - [ ] Jour 1 🎮 — Activer la Stats API (`PacketSendRate=30` dans `TAStatsAPI.ini`, relancer le jeu). Client WebSocket (`ws://127.0.0.1:49124`) qui journalise tous les messages en JSONL. Partie hors ligne puis en ligne. → liste des événements reçus et fréquence.
 - [ ] Jour 2 🎮 — `LoadReplay`, `SeekReplay` (par `Frame` puis `TimeSeconds`), `SetGameSpeed`, EAC actif (lancement normal). → pour chaque commande : acceptée / ignorée / refusée, délai de confirmation via `UpdateState`. Vérifier si `Game.Frame` = frames lues par subtr-actor-py.
 - [ ] Jour 3 🎮 — `ChangePOV` : relever les valeurs de `Perspective` et le format de `Focus` qui marchent ; `SetHUDVisibility`, `SetMatchPaused`. → remplir `rlclipper/capture/statsapi_constants.py` ; caméra libre pilotable ou non.
-- [ ] Jour 4 🎮 — Enregistrement OBS d'un but via obs-websocket, mesure de `offset_s` et `drift_s` sur 10 plans. → précision de coupe ± 0,2 s confirmée ou non ; taille disque par minute de rush.
-- [ ] Jour 5 🎮 — Si refus aux jours 2–3 : refaire avec le jeu lancé sans EAC (hors ligne, dédié au rendu). Sinon : tester le repli ffmpeg `ddagrab`. → mode retenu documenté.
+- [ ] Jour 4 🎮 — Enregistrement ffmpeg (`ddagrab`) d'un but (`spike_statsapi.py record`), mesure de `offset_s` et `drift_s` sur 10 plans. → précision de coupe ± 0,2 s confirmée ou non ; son du jeu capté ou non ; taille disque par minute de rush.
+- [ ] Jour 5 🎮 — Si refus aux jours 2–3 : refaire avec le jeu lancé sans EAC (hors ligne, dédié au rendu). Sinon : refaire le jour 4 avec `gdigrab` pour comparer. → mode retenu documenté.
 - [ ] Remplir `spike/RESULTS.md`, copier les traces dans `tests/fixtures/statsapi_traces/` pour les tests de contrat.
 - [ ] Mettre à jour `docs/03-specifications-techniques.md` et `docs/DECISIONS.md` selon le scénario obtenu (voir « Conséquences sur l'architecture » dans les specs).
 

@@ -36,7 +36,7 @@ Ce qui est **déjà écrit** (repris tel quel des specs) : modèles pydantic (`a
 
 ## Démarrer
 
-Prérequis sur le PC Windows : Python 3.12 via [uv](https://docs.astral.sh/uv/), Git (+ Git LFS), Rocket League, OBS 30+ (pour la capture), et [Claude Code](https://claude.com/claude-code).
+Prérequis sur le PC Windows : Python 3.12 via [uv](https://docs.astral.sh/uv/), Git (+ Git LFS), Rocket League, ffmpeg 7+ avec `ddagrab` (capture et montage ; OBS 30+ en option), et [Claude Code](https://claude.com/claude-code).
 
 ```powershell
 cd rl-clipper-startkit

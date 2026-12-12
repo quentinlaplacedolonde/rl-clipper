@@ -346,7 +346,7 @@ connect_timeout_s = 5
 command_confirm_timeout_s = 3
 
 [capture]
-recorder = "obs"             # ou "ffmpeg"
+recorder = "ffmpeg"          # ou "obs" (option)
 pre_roll_s = 1.0
 countdown_s = 5
 max_drift_s = 0.5
@@ -458,7 +458,7 @@ La notation est déterministe : même replay et même `scoring.yaml` donnent tou
 
 ### Extraction (module analysis)
 
-1. `subtr_actor_py.get_replay_meta(path)` donne joueurs, équipes, arène, durée et buts.
+1. `subtr_actor.get_replay_meta(path)` (le paquet PyPI `subtr-actor-py` s'importe sous le nom `subtr_actor`) donne joueurs, équipes, arène, durée et buts.
 2. `get_ndarray_with_info_from_replay_filepath(path, global_feature_adders=["BallRigidBody", "CurrentTime"], player_feature_adders=["PlayerRigidBody", "PlayerBoost"], fps=30)` donne la trajectoire de la balle et des voitures à 30 Hz, stockée en `ball.npz`.
 3. `get_stats_events(path)` fournit les touches et les démos quand le module les expose ; sinon les touches sont déduites des changements brusques de vitesse de la balle à moins de 200 uu d'une voiture.
 4. Conversion des vitesses : 1 uu = 1 cm, donc km/h = uu/s x 0,036.
@@ -559,8 +559,10 @@ La capture est une machine à états asynchrone (`capture/runner.py`) ; chaque t
 
 ### Règles d'enregistrement
 
-- **OBS** : profil dédié créé au premier lancement après accord ; scène avec une seule source « Capture de jeu » sur `RocketLeague.exe` ; sortie MKV 1920x1080 60 i/s ; encodeur matériel (NVENC, AMF ou QuickSync) en CQP 18 ; piste audio du jeu seule.
-- **ffmpeg (repli)** : `ffmpeg -f lavfi -i ddagrab=output_idx=0:framerate=60 -c:v h264_nvenc -cq 18 shot.mkv` (ou `gdigrab -i title="Rocket League..."` si ddagrab échoue) ; l'audio passe par WASAPI loopback quand il est disponible, sinon le plan est muet et le montage utilise la musique seule.
+> **Décision du 12/12/2026** : ffmpeg est l'enregistreur **par défaut** (`recorder = "ffmpeg"`), OBS devient optionnel (`recorder = "obs"`). Le joueur n'installe pas OBS. Conséquences : pas d'aperçu `preview` via `GetSourceScreenshot` (l'écran Capture affiche le journal seul), pas de `GetStats` pour les images perdues, et l'instant de début du fichier est celui de la première frame écrite par ffmpeg (précision à confirmer au spike, jour 4).
+
+- **OBS (option)** : profil dédié créé au premier lancement après accord ; scène avec une seule source « Capture de jeu » sur `RocketLeague.exe` ; sortie MKV 1920x1080 60 i/s ; encodeur matériel (NVENC, AMF ou QuickSync) en CQP 18 ; piste audio du jeu seule.
+- **ffmpeg (défaut)** : `ffmpeg -f lavfi -i ddagrab=output_idx=0:framerate=60 -c:v h264_nvenc -cq 18 shot.mkv` (ou `gdigrab -i title="Rocket League..."` si ddagrab échoue) ; l'audio passe par WASAPI loopback quand il est disponible, sinon le plan est muet et le montage utilise la musique seule.
 - **Pendant la capture** : surveillance du focus de la fenêtre du jeu toutes les 250 ms ; perte de focus = plan annulé et repris après retour du focus.
 - **Ralenti sans SetGameSpeed** : si le spike montre que la commande est indisponible, le plan est filmé à vitesse 1 et le ralenti est fait au montage (`minterpolate` puis `setpts`).
 
@@ -714,7 +716,7 @@ L'interface reprend les quatre écrans de la maquette (Bibliothèque, Moments et
 | librosa | V2 seulement | Tempo de la musique | ISC |
 | pytest, pytest-asyncio, hypothesis, syrupy, httpx, ruff, mypy | — | Développement | divers |
 | PyInstaller | 6.x | Exécutable Windows | GPL avec exception |
-| OBS Studio | 30+ (installé par le joueur) | Capture principale | GPL-2.0 |
+| OBS Studio | 30+ (installé par le joueur, optionnel) | Capture optionnelle ; ffmpeg est le défaut | GPL-2.0 |
 | Claude Code | installé par le joueur, optionnel | Option IA | abonnement Claude |
 
 obsws-python et le build ffmpeg complet sont sous GPL : sans importance pour un outil perso non distribué, à revoir (licence GPL du projet ou build ffmpeg LGPL) si l'exécutable est un jour partagé.
@@ -746,8 +748,8 @@ Le spike répond à une question binaire : les commandes de replay de la Stats A
 | 1 | Activer la Stats API (`PacketSendRate=30`), client WebSocket qui journalise tout, partie hors ligne puis en ligne | Liste des événements réellement reçus et de leur fréquence |
 | 2 | `LoadReplay`, `SeekReplay` (Frame et TimeSeconds), `SetGameSpeed`, avec EAC actif (lancement normal) | Pour chaque commande : acceptée, ignorée ou refusée ; délai de confirmation |
 | 3 | `ChangePOV` : relever les valeurs de `Perspective` et le format de `Focus` qui marchent ; `SetHUDVisibility`, `SetMatchPaused` | `statsapi_constants.py` rempli ; caméra libre pilotable ou non |
-| 4 | Enregistrement OBS d'un but via obs-websocket, mesure de `offset_s` et `drift_s` sur 10 plans | Précision de coupe mesurée, confirmation du ± 0,2 s |
-| 5 | Si un refus au jour 2 ou 3 : refaire les tests avec le jeu lancé sans EAC (mode hors ligne dédié au rendu) ; sinon tester ffmpeg ddagrab | Mode retenu documenté, avec ses contraintes pour le joueur |
+| 4 | Enregistrement ffmpeg (`ddagrab`, repli `gdigrab`) d'un but, mesure de `offset_s` et `drift_s` sur 10 plans | Précision de coupe mesurée, confirmation du ± 0,2 s ; son du jeu capté ou non |
+| 5 | Si un refus au jour 2 ou 3 : refaire les tests avec le jeu lancé sans EAC (mode hors ligne dédié au rendu) ; sinon refaire le jour 4 avec `gdigrab` pour comparer | Mode retenu documenté, avec ses contraintes pour le joueur |
 
 **Critère de passage** : un but filmé automatiquement, sans toucher au jeu, caméra et ralenti appliqués, coupe à ± 0,2 s, avec EAC actif ou dans un mode sans EAC acceptable (lancement simple, aucun mod).
 

@@ -1,0 +1,48 @@
+# Copier ce fichier en config.toml (ignoré par Git) ou dans %LOCALAPPDATA%\RLClipper\config.toml.
+# Valeurs par défaut reprises des spécifications techniques, section « config.toml ».
+
+[general]
+demos_dir = "%USERPROFILE%\\Documents\\My Games\\Rocket League\\TAGame\\Demos"
+output_dir = "%USERPROFILE%\\Videos\\RLClipper"
+tracked_player = ""          # pseudo du joueur suivi (F4), rempli au premier replay
+port = 8765
+rush_retention_days = 7
+
+[parser]
+engine = "subtr-actor"       # ou "rrrocket"
+rrrocket_path = ""
+
+[statsapi]
+url = "ws://127.0.0.1:49124"
+connect_timeout_s = 5
+command_confirm_timeout_s = 3
+
+[capture]
+recorder = "obs"             # ou "ffmpeg"
+pre_roll_s = 1.0
+countdown_s = 5
+max_drift_s = 0.5
+retries_per_shot = 1
+
+[obs]
+url = "ws://127.0.0.1:4455"
+password = ""                # jamais journalisé
+profile = "RL Clipper"
+
+[ffmpeg]
+grab = "ddagrab"             # ou "gdigrab"
+encoder = "auto"             # h264_nvenc | hevc_amf | h264_qsv | libx264
+
+[edit]
+fps = 60
+style = "clean"              # clean | hype
+framing = "blur"             # blur | follow_ball
+target_s = 45
+music_db = 0
+game_audio_db = -12
+loudness_lufs = -14
+
+[ai]
+mode = "rules"               # rules | claude_code
+claude_bin = "claude"
+timeout_s = 60

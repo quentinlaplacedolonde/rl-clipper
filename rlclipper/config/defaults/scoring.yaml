@@ -1,0 +1,46 @@
+# Barème par défaut (copié dans %LOCALAPPDATA%\RLClipper au premier lancement).
+# Source : docs/03-specifications-techniques.md, section scoring.yaml. Seuils à recalibrer sur 20 replays (phase 2).
+version: 1
+max_score: 100
+kinds:
+  goal:
+    base: 50
+    window: {before: 4.0, after: 2.0}
+    bonus:
+      aerial: {points: 15, when: "ball_z > 300"}
+      fast_shot: {points: 10, when: "shot_kmh > 100"}
+      late: {points: 10, when: "clock_s <= 10 or overtime"}
+      decisive: {points: 10, when: "equalizer or winner"}
+  save:
+    base: 35
+    window: {before: 3.0, after: 1.5}
+    bonus:
+      on_line: {points: 15, when: "time_to_goal_s < 1.0"}
+      aerial: {points: 10, when: "ball_z > 300"}
+      close_game: {points: 10, when: "abs(score_diff) <= 1"}
+  assist:
+    base: 30
+    window: {before: 4.0, after: 2.0, anchor: goal}
+    bonus:
+      aerial_pass: {points: 10, when: "ball_z > 300"}
+  demo:
+    base: 25
+    window: {before: 2.0, after: 1.0}
+    bonus:
+      denied_shot: {points: 15, when: "victim_had_shot_within_1s"}
+      aerial: {points: 10, when: "attacker_z > 300"}
+  aerial:
+    base: 20
+    window: {before: 2.0, after: 1.0, anchor: chain}
+    bonus:
+      chain: {points: 10, per: "extra_aerial_touch"}
+      high: {points: 10, when: "max_ball_z > 1200"}
+  shot_saved:
+    base: 15
+    window: {before: 3.0, after: 1.0}
+    bonus:
+      fast_shot: {points: 10, when: "shot_kmh > 110"}
+selection:
+  min_moments: 3
+  max_moments: 6
+  max_total_s: 55

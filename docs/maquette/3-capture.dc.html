@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Capture automatique</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0F1218}
+a{color:#FF9A52}a:hover{color:#FFB47D}
+</style>
+</helmet>
+<div style="min-height: 1060px; background: #0F1218; color: #E8ECF2; font-family: Inter, system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; padding: 16px 32px; border-bottom: 1px solid #262C38; background: #131720">
+    <div style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: -0.01em">RL Clipper</div>
+    <nav aria-label="Étapes" style="display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 auto">
+      <a href="Main.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #A9B3C2; text-decoration: none">1 Bibliothèque</a>
+      <a href="Moments.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #A9B3C2; text-decoration: none">2 Moments</a>
+      <a href="Capture.dc.html" style="padding: 10px 14px; border-radius: 8px; background: #232A36; color: #FFFFFF; text-decoration: none; font-weight: 600">3 Capture</a>
+      <a href="Apercu.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #A9B3C2; text-decoration: none">4 Aperçu</a>
+    </nav>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: #A9B3C2">
+      <span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid #262C38; border-radius: 999px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #3FCF8E"></span>Rocket League</span>
+      <span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid #262C38; border-radius: 999px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #3FCF8E"></span>Stats API</span>
+      <span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid #262C38; border-radius: 999px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #F2B33D"></span>OBS non lancé</span>
+    </div>
+  </header>
+
+  <main style="display: flex; flex-direction: column; gap: 20px; padding: 24px 32px; flex: 1">
+    <div role="status" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-radius: 12px; background: #2A2113; border: 1px solid #F2B33D">
+      <span style="font-weight: 600; color: #FFD58A">Capture en cours : ne touchez ni au clavier ni à la souris. Rocket League est piloté par RL Clipper.</span>
+      <button type="button" style="min-height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid #F2B33D; background: transparent; color: #FFD58A; font: inherit; font-weight: 600">Annuler (Échap)</button>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px">
+      <section aria-labelledby="c-h" style="flex: 999 1 600px; min-width: 0; background: #171B23; border: 1px solid #262C38; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px">
+          <div>
+            <p style="margin: 0 0 4px; font-size: 12px; color: #8C97A8; text-transform: uppercase; letter-spacing: 0.08em">Plan 3 sur 5</p>
+            <h1 id="c-h" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700">Arrêt aérien · 3:31</h1>
+          </div>
+          <p style="margin: 0; font-size: 13px; color: #A9B3C2">Vue joueur · vitesse 1,0 · HUD masqué</p>
+        </div>
+
+        <div style="position: relative; aspect-ratio: 16 / 9; border-radius: 10px; background: #0A0D12; border: 1px solid #262C38; display: flex; align-items: center; justify-content: center">
+          <span style="font-size: 13px; color: #8C97A8">Retour OBS en direct (1920x1080, 60 i/s)</span>
+          <span style="position: absolute; top: 14px; left: 14px; display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 999px; background: #3A1518; color: #FF9AA2; font-size: 12px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 50%; background: #FF5A67"></span>REC 00:03,2</span>
+        </div>
+
+        <div>
+          <div style="display: flex; justify-content: space-between; font-size: 12px; color: #A9B3C2; margin-bottom: 8px"><span>Progression totale</span><span>52 % · reste ≈ 30 s</span></div>
+          <div style="height: 8px; border-radius: 999px; background: #262C38"><div style="width: 52%; height: 8px; border-radius: 999px; background: #FF8A3D"></div></div>
+        </div>
+
+        <div>
+          <h2 style="margin: 0 0 8px; font-size: 13px; font-weight: 600">Journal des commandes</h2>
+          <pre style="margin: 0; padding: 14px; border-radius: 8px; background: #0F1218; border: 1px solid #262C38; font-family: ui-monospace, Consolas, monospace; font-size: 12px; line-height: 1.6; color: #A9B3C2; white-space: pre-wrap">14:20:11  LoadReplay  DFH_4-3.replay        ok   1,8 s
+14:20:13  SetHUDVisibility  false            ok
+14:20:31  SeekReplay  3:30.0                 ok   recalé à 3:30.04
+14:20:31  ChangePOV  Quentin_RL              ok
+14:20:32  StartRecord  plan_03.mkv           en cours…</pre>
+        </div>
+      </section>
+
+      <aside style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+        <section aria-labelledby="pf-h" style="background: #171B23; border: 1px solid #262C38; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+          <h2 id="pf-h" style="margin: 0 0 4px; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700">Vérifications</h2>
+          <div style="display: flex; justify-content: space-between; gap: 12px; font-size: 13px"><span>Rocket League lancé</span><span style="color: #3FCF8E">OK</span></div>
+          <div style="display: flex; justify-content: space-between; gap: 12px; font-size: 13px"><span>Stats API joignable (49123)</span><span style="color: #3FCF8E">OK</span></div>
+          <div style="display: flex; justify-content: space-between; gap: 12px; font-size: 13px"><span>Résolution 1920x1080</span><span style="color: #3FCF8E">OK</span></div>
+          <div style="display: flex; justify-content: space-between; gap: 12px; font-size: 13px"><span>OBS connecté (4455)</span><span style="color: #3FCF8E">OK</span></div>
+          <div style="display: flex; justify-content: space-between; gap: 12px; font-size: 13px"><span>Espace disque (38 Go libres)</span><span style="color: #3FCF8E">OK</span></div>
+        </section>
+
+        <section aria-labelledby="pl-h" style="background: #171B23; border: 1px solid #262C38; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 8px">
+          <h2 id="pl-h" style="margin: 0 0 4px; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700">Plans</h2>
+          <div style="display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 13px"><span style="color: #3FCF8E">✓</span><span>1 · But aérien (ballcam 0,5x)</span><span style="color: #8C97A8">6,0 s</span></div>
+          <div style="display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 13px"><span style="color: #3FCF8E">✓</span><span>2 · Arrêt</span><span style="color: #8C97A8">4,5 s</span></div>
+          <div style="display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 13px; color: #FFFFFF; font-weight: 600"><span style="color: #FF8A3D">●</span><span>3 · Arrêt aérien</span><span style="color: #FF9A52">en cours</span></div>
+          <div style="display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 13px; color: #8C97A8"><span>○</span><span>4 · But égalisateur</span><span>6,0 s</span></div>
+          <div style="display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 13px; color: #8C97A8"><span>○</span><span>5 · Arrêt décisif (libre 0,5x)</span><span>4,5 s</span></div>
+          <p style="margin: 6px 0 0; font-size: 12px; color: #8C97A8">Un plan décalé de plus de 0,5 s est refilmé une fois automatiquement.</p>
+        </section>
+
+        <a href="Apercu.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 10px; border: 1px solid #343C4A; color: #A9B3C2; text-decoration: none; font-size: 13px">Montage automatique ensuite →</a>
+      </aside>
+    </div>
+  </main>
+  <footer style="padding: 12px 32px; font-size: 11px; color: #8C97A8; border-top: 1px solid #262C38">Outil non officiel, non affilié à Psyonix ou Epic Games. Tout reste sur ce PC.</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1060}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Bibliothèque et analyse</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0F1218}
+a{color:#FF9A52}a:hover{color:#FFB47D}
+</style>
+</helmet>
+<div style="min-height: 840px; background: #0F1218; color: #E8ECF2; font-family: Inter, system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; padding: 16px 32px; border-bottom: 1px solid #262C38; background: #131720">
+    <div style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: -0.01em">RL Clipper</div>
+    <nav aria-label="Étapes" style="display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 auto">
+      <a href="Main.dc.html" style="padding: 10px 14px; border-radius: 8px; background: #232A36; color: #FFFFFF; text-decoration: none; font-weight: 600">1 Bibliothèque</a>
+      <a href="Moments.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #A9B3C2; text-decoration: none">2 Moments</a>
+      <a href="Capture.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #A9B3C2; text-decoration: none">3 Capture</a>
+      <a href="Apercu.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #A9B3C2; text-decoration: none">4 Aperçu</a>
+    </nav>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: #A9B3C2">
+      <span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid #262C38; border-radius: 999px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #3FCF8E"></span>Rocket League</span>
+      <span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid #262C38; border-radius: 999px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #3FCF8E"></span>Stats API</span>
+      <span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid #262C38; border-radius: 999px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #F2B33D"></span>OBS non lancé</span>
+    </div>
+  </header>
+
+  <main style="display: flex; flex-wrap: wrap; gap: 24px; padding: 24px 32px; flex: 1">
+    <section aria-labelledby="lib-h" style="flex: 1 1 380px; min-width: 0; background: #171B23; border: 1px solid #262C38; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+        <h1 id="lib-h" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700">Replays</h1>
+        <button type="button" style="min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #343C4A; background: transparent; color: #E8ECF2; font: inherit; font-size: 13px">Importer un .replay</button>
+      </div>
+      <p style="margin: 0; font-size: 12px; color: #8C97A8">Dossier surveillé : Documents\My Games\Rocket League\TAGame\Demos</p>
+      <label for="q" style="position: absolute; left: -9999px">Rechercher</label>
+      <input id="q" type="search" placeholder="Rechercher par arène, date, adversaire…" style="min-height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid #262C38; background: #0F1218; color: #E8ECF2; font: inherit; font-size: 13px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <button type="button" style="text-align: left; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 12px 14px; border-radius: 10px; border: 1px solid #FF8A3D; background: #24201C; color: inherit; font: inherit">
+          <span style="font-weight: 600">DFH Stadium · 2v2 classé</span><span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700">4 – 3</span>
+          <span style="font-size: 12px; color: #A9B3C2">Aujourd'hui 14:12 · 6:21 (prolong.)</span><span style="font-size: 12px; color: #FF9A52">Victoire</span>
+        </button>
+        <button type="button" style="text-align: left; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 12px 14px; border-radius: 10px; border: 1px solid #262C38; background: transparent; color: inherit; font: inherit">
+          <span style="font-weight: 600">Mannfield · 2v2 classé</span><span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700">1 – 2</span>
+          <span style="font-size: 12px; color: #A9B3C2">Aujourd'hui 13:58 · 5:00</span><span style="font-size: 12px; color: #A9B3C2">Défaite</span>
+        </button>
+        <button type="button" style="text-align: left; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 12px 14px; border-radius: 10px; border: 1px solid #262C38; background: transparent; color: inherit; font: inherit">
+          <span style="font-weight: 600">Champions Field · 3v3</span><span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700">5 – 2</span>
+          <span style="font-size: 12px; color: #A9B3C2">Hier 22:40 · 5:00</span><span style="font-size: 12px; color: #FF9A52">Victoire</span>
+        </button>
+        <button type="button" style="text-align: left; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 12px 14px; border-radius: 10px; border: 1px solid #262C38; background: transparent; color: inherit; font: inherit">
+          <span style="font-weight: 600">Neo Tokyo · 1v1</span><span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700">3 – 3</span>
+          <span style="font-size: 12px; color: #A9B3C2">Hier 22:21 · non analysé</span><span style="font-size: 12px; color: #A9B3C2">Égalité</span>
+        </button>
+      </div>
+    </section>
+
+    <section aria-labelledby="an-h" style="flex: 999 1 560px; min-width: 0; background: #171B23; border: 1px solid #262C38; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 20px">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px">
+        <div>
+          <p style="margin: 0 0 4px; font-size: 12px; color: #8C97A8; text-transform: uppercase; letter-spacing: 0.08em">Analyse terminée en 6 s</p>
+          <h2 id="an-h" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700">DFH Stadium · Victoire 4 – 3</h2>
+        </div>
+        <p style="margin: 0; font-size: 13px; color: #A9B3C2">Joueur suivi : <strong style="color: #E8ECF2">Quentin_RL</strong> (équipe orange)</p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+        <div style="padding: 14px; border-radius: 10px; background: #1E232D"><div style="font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700">2</div><div style="font-size: 12px; color: #A9B3C2">buts</div></div>
+        <div style="padding: 14px; border-radius: 10px; background: #1E232D"><div style="font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700">3</div><div style="font-size: 12px; color: #A9B3C2">arrêts</div></div>
+        <div style="padding: 14px; border-radius: 10px; background: #1E232D"><div style="font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700">1</div><div style="font-size: 12px; color: #A9B3C2">démo</div></div>
+        <div style="padding: 14px; border-radius: 10px; background: #1E232D"><div style="font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700">11</div><div style="font-size: 12px; color: #A9B3C2">moments notés</div></div>
+      </div>
+
+      <div>
+        <h3 style="margin: 0 0 12px; font-size: 14px; font-weight: 600">Frise du match</h3>
+        <div style="position: relative; height: 96px; border-radius: 10px; background: #12161D; border: 1px solid #262C38">
+          <div style="position: absolute; left: 16px; right: 16px; top: 48px; height: 2px; background: #343C4A"></div>
+          <div title="But aérien · 92" style="position: absolute; left: 14%; top: 18px; width: 4px; height: 30px; border-radius: 2px; background: #FF8A3D"></div>
+          <div title="Arrêt · 61" style="position: absolute; left: 27%; top: 30px; width: 4px; height: 18px; border-radius: 2px; background: #4DA3FF"></div>
+          <div title="Démo · 48" style="position: absolute; left: 41%; top: 34px; width: 4px; height: 14px; border-radius: 2px; background: #B48CFF"></div>
+          <div title="Arrêt · 74" style="position: absolute; left: 58%; top: 26px; width: 4px; height: 22px; border-radius: 2px; background: #4DA3FF"></div>
+          <div title="But · 66" style="position: absolute; left: 72%; top: 28px; width: 4px; height: 20px; border-radius: 2px; background: #FF8A3D"></div>
+          <div title="Arrêt décisif · 81" style="position: absolute; left: 86%; top: 22px; width: 4px; height: 26px; border-radius: 2px; background: #4DA3FF"></div>
+          <div style="position: absolute; left: 80%; right: 16px; top: 8px; bottom: 8px; border-left: 1px dashed #5A6475"></div>
+          <div style="position: absolute; left: 16px; bottom: 10px; font-size: 11px; color: #8C97A8">0:00</div>
+          <div style="position: absolute; left: 50%; bottom: 10px; font-size: 11px; color: #8C97A8">2:30</div>
+          <div style="position: absolute; left: 81%; bottom: 10px; font-size: 11px; color: #8C97A8">prolong.</div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 16px; margin-top: 10px; font-size: 12px; color: #A9B3C2">
+          <span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #FF8A3D; margin-right: 6px"></span>But</span>
+          <span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #4DA3FF; margin-right: 6px"></span>Arrêt</span>
+          <span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #B48CFF; margin-right: 6px"></span>Démo</span>
+          <span>Hauteur du trait = score du moment</span>
+        </div>
+      </div>
+
+      <div>
+        <h3 style="margin: 0 0 12px; font-size: 14px; font-weight: 600">Meilleurs moments</h3>
+        <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px">
+          <li style="display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 8px; background: #1E232D"><strong style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; color: #FF9A52">92</strong><span>But aérien à 0:52, balle à 640 uu, 118 km/h</span><span style="font-size: 12px; color: #8C97A8">6 s</span></li>
+          <li style="display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 8px; background: #1E232D"><strong style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; color: #FF9A52">81</strong><span>Arrêt décisif en prolongation, balle à 0,6 s de la ligne</span><span style="font-size: 12px; color: #8C97A8">4,5 s</span></li>
+          <li style="display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 8px; background: #1E232D"><strong style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; color: #FF9A52">74</strong><span>Arrêt aérien à 3:31</span><span style="font-size: 12px; color: #8C97A8">4,5 s</span></li>
+        </ol>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end">
+        <a href="Moments.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 10px; background: #FF8A3D; color: #1A1208; font-weight: 600; text-decoration: none">Choisir les moments →</a>
+      </div>
+    </section>
+  </main>
+  <footer style="padding: 12px 32px; font-size: 11px; color: #8C97A8; border-top: 1px solid #262C38">Outil non officiel, non affilié à Psyonix ou Epic Games. Tout reste sur ce PC.</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":840}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

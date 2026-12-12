@@ -1,0 +1,22 @@
+/* Palette relevée dans la maquette (docs/04-maquette.md). */
+:root {
+  --bg: #0F1218;
+  --panel: #171B23;
+  --panel-2: #1E232D;
+  --border: #262C38;
+  --border-2: #343C4A;
+  --text: #E8ECF2;
+  --text-2: #A9B3C2;
+  --text-3: #8C97A8;
+  --accent: #FF8A3D;
+  --accent-hover: #FF9A52;
+  --ok: #3FCF8E;
+  --info: #4DA3FF;
+  --warn: #F2B33D;
+  --font-title: "Space Grotesk", system-ui, sans-serif;
+  --font-body: Inter, system-ui, sans-serif;
+  --font-mono: ui-monospace, Consolas, monospace;
+}
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); }
+h1, h2, h3 { font-family: var(--font-title); }
+footer { color: var(--text-3); font-size: 12px; padding: 16px; }

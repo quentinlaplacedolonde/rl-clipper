@@ -31,7 +31,7 @@ Livrables : `spike/spike_statsapi.py` (~200 lignes), traces `spike/traces/*.json
 
 - [ ] 🎮 Fournir 20 replays de référence variés dans `tests/fixtures/replays/` (buts aériens, arrêts, démos, prolongation) + une fiche `tests/fixtures/replays/CHOIX.md` avec les 3 moments que Quentin aurait choisis pour chacun.
 - [x] `config` : chargement et validation de `config.toml` (pydantic-settings) et de `scoring.yaml`.
-- [ ] `storage` : SQLite, migration `001_init.sql` (tables `replay`, `job`, `stage_run`), chemins du workspace.
+- [x] `storage` : SQLite, migration `001_init.sql` (tables `replay`, `job`, `stage_run`), chemins du workspace.
 - [ ] `logs` : structlog JSON Lines, journal global + journal par job.
 - [ ] `analysis` : `SubtrActorParser` → `MatchData` (`import subtr_actor` ; lire les signatures de get_replay_meta, get_ndarray_with_info_from_replay_filepath, get_stats_events), `ball.npz` à 30 Hz, conversion uu/s → km/h (× 0,036).
 - [ ] `analysis` : parseur de repli `RrrocketParser` (binaire optionnel).

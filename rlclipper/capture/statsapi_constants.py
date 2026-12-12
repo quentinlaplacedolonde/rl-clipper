@@ -37,11 +37,25 @@ PERSPECTIVES: Final[dict[str, str | None]] = {
     "free": None,  # peut ne pas exister : caméra libre pilotable non confirmée
 }
 
-# TODO(spike, jour 3) : format de ChangePOV.Focus (pseudo ? id plateforme ? index ?).
-FOCUS_FORMAT: Final[str | None] = None
+# Observé au spike (12/12/2026) : Focus = entier, le `Shortcut` du joueur
+# (UpdateState.Players[].Shortcut, Game.Target.Shortcut). Une chaîne fait perdre la cible.
+FOCUS_FORMAT: Final[str | None] = "shortcut:int"
 
-# TODO(spike, jour 2) : SeekReplay par Frame est-il exact par rapport aux frames de subtr-actor-py ?
-SEEK_BY_FRAME_EXACT: Final[bool | None] = None
+# Observé au spike : Game.Frame = numéro de frame du fichier lu par subtr-actor (identique),
+# Game.Elapsed = temps de la frame (± 0,03 s), Game.TimeSeconds = chrono restant.
+# SeekReplay {"Frame": n} marche ; {"TimeSeconds": x} a un sens inconnu : ne pas l'utiliser.
+SEEK_BY_FRAME_EXACT: Final[bool | None] = True
 
-# TODO(spike, jour 2) : les commandes de replay marchent-elles avec EAC actif ?
-WORKS_WITH_EAC: Final[bool | None] = None
+# Observé au spike (EAC actif, version Epic) : LoadReplay, SeekReplay (Frame), SetGameSpeed,
+# SetMatchPaused, ChangePOV (Focus) acceptés. SetHUDVisibility reçu, effet à confirmer.
+WORKS_WITH_EAC: Final[bool | None] = True
+
+# Observé au spike : le jeu ré-analyse `Data` sans les échappements JSON. Une chaîne ne doit
+# donc contenir aucune barre inverse : chemins avec des barres obliques (C:/Users/...).
+PATH_SEPARATOR: Final = "/"
+
+# Observé au spike : le WebSocket du jeu ne répond pas aux pings (connexion coupée sinon).
+WS_PING_INTERVAL: Final = None
+
+# Observé au spike : `Data` des événements entrants est une chaîne JSON à décoder à nouveau.
+EVENT_DATA_IS_JSON_STRING: Final = True

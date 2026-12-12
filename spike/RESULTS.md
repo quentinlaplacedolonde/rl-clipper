@@ -34,18 +34,25 @@ Structure réelle de `UpdateState.Data.Game` (coller un exemple) :
 
 | Commande | Données envoyées | EAC actif : résultat (acceptée / ignorée / refusée) | Délai de confirmation | Sans EAC : résultat | Remarques |
 | --- | --- | --- | --- | --- | --- |
-| LoadReplay | `{"Path": "C:\\...\\DemosEpic\\48A28682….replay"}` (18:34:34 UTC) | aucun message en 30 s ; effet à l'écran à confirmer | — | | depuis les menus |
-| SeekReplay (Frame) | | | | | |
-| SeekReplay (TimeSeconds) | | | | | |
-| SetGameSpeed | | | | | |
-| ChangePOV | | | | | |
-| SetHUDVisibility | | | | | |
-| SetMatchPaused | | | | | |
+| LoadReplay | `{"Path": "C:\\Users\\...\\X.replay"}` (barres inverses) | **refusée** : le jeu ré-analyse `Data` sans les échappements → `Failed to parse JSON … Invalid escape character` puis `LoadRepaly missing FileName or Path` (journal du jeu) | — | | Ce n'est pas EAC : erreur de format |
+| LoadReplay | `{"Path": "C:/Users/.../DemosEpic/X.replay"}` (barres obliques) | **acceptée** depuis les menus | 5,6 s jusqu'au 1er `UpdateState` avec `bReplay=true` | | Événements à l'ouverture : `ReplayCreated`, `MatchCreated`, `MatchInitialized`, `PlayerJoined`×4, `CountdownBegin`, `RoundStarted` |
+| SeekReplay (Frame) | `{"Frame": 3000}` | **acceptée** | ≈ 0,55 s ; 1re frame vue 3006 (la lecture continue pendant le saut) | | |
+| SeekReplay (TimeSeconds) | `{"TimeSeconds": 120}` | acceptée mais **sens inconnu** : arrivée frame 3606 (temps 195,7 s, chrono 169), ni temps 120 ni chrono 120 | ≈ 0,5 s | | **Ne pas utiliser** |
+| SetGameSpeed | `{"Speed": 0.5}` puis `{"Speed": 1.0}` | **acceptée** : 11 frames/s réelles à 0,5 contre 22 à 1,0 | < 0,1 s | | |
+| ChangePOV | `{"Focus": 5}` (entier = `Shortcut` du joueur) | **acceptée** : `Game.Target.Shortcut` passe à 5 | < 3 s | | `{"Focus": "6"}` (texte) : cible perdue (`Target.Shortcut` = null) ; `{}` sans effet |
+| SetHUDVisibility | `{"bVisible": false}` | reçue (journal : `StatsAPI: CommandJson=…`) ; effet à l'écran à confirmer | — | | |
+| SetMatchPaused | `{"bPaused": true}` puis `false` | **acceptée** : frame figée à 5290 pendant 4 s, puis reprise | < 0,1 s | | |
 
-- Valeurs de `Perspective` qui marchent :
-- Format de `Focus` :
-- Caméra libre pilotable (position, angle) : oui / non
-- `Game.Frame` = frames de subtr-actor-py : oui / non / écart de …
+- **Toute commande reçue est écrite dans `Launch.log`** (`StatsAPI: CommandJson=(…)`), avec l'erreur éventuelle : c'est le meilleur moyen de diagnostic. Le journal est écrit par paquets (plusieurs dizaines de secondes de retard).
+- **`Data` des événements entrants est une chaîne JSON** (double encodage), à décoder une seconde fois.
+- Valeurs de `Perspective` qui marchent : à tester (effet visible seulement à l'écran)
+- Format de `Focus` : **entier = `Shortcut`** du joueur (présent dans `UpdateState.Players[].Shortcut` et `Game.Target.Shortcut`)
+- Caméra libre pilotable (position, angle) : à tester
+- `Game.Frame` = frames de subtr-actor-py : **oui, identique** (9 points comparés, frames 44 à 4068). `Game.Elapsed` = `time` de la frame du fichier (± 0,03 s), `Game.TimeSeconds` = chrono restant (`seconds_remaining`). Le replay n'est **pas** à 30 frames/s : 8305 frames pour 439,9 s (≈ 19 à 22 frames/s, variable) malgré `RecordFPS = 30`.
+
+Structure observée de `UpdateState.Data` (types seulement) : `MatchGuid` ; `Players[]` : `Name`, `PrimaryId`, `Shortcut`, `TeamNum`, `Score`, `Goals`, `Shots`, `Assists`, `Saves`, `Touches`, `CarTouches`, `Demos`, `bHasCar`, `Speed`, `Boost`… ; `Game` : `Teams[]`, `PlaylistId`, `TimeSeconds`, `bOvertime`, `Frame`, `Elapsed`, `Ball {Speed, TeamNum}` (pas de position), `bReplay`, `bHasWinner`, `Winner`, `Arena`, `bHasTarget`, `Target {Name, Shortcut, TeamNum}`. Fréquence : ≈ 31/s avec `PacketSendRate=30`.
+
+Événements non listés par les specs mais reçus : `BoostPickup`, `ClockUpdatedSeconds`, `CrossbarHit`, `MatchCreated`, `MatchInitialized`, `PlayerJoined`, `CountdownBegin`, `RoundStarted`.
 
 ## Jour 4 · Enregistrement OBS (10 plans)
 

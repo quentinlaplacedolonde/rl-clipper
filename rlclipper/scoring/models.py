@@ -15,6 +15,23 @@ class MomentKind(StrEnum):
     SHOT_SAVED = "shot_saved"
 
 
+class Action(BaseModel):
+    """Action détectée (sortie de detect.py, entrée de score.py).
+
+    `ctx` porte les variables lues par les règles `when` / `per` de scoring.yaml.
+    Fenêtre selon `window.anchor` : aucune = autour de `t_event` ; `goal` = autour de `goal_t`
+    (passe décisive) ; `chain` = de `chain_start` - before à `chain_end` + after (aérien).
+    """
+
+    kind: MomentKind
+    t_event: float  # instant clé (contact, but)
+    player_id: str
+    ctx: dict[str, float | bool]
+    goal_t: float | None = None
+    chain_start: float | None = None
+    chain_end: float | None = None
+
+
 class Moment(BaseModel):
     id: str  # "m03"
     kind: MomentKind

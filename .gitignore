@@ -13,6 +13,12 @@ dist/
 # Configuration locale (contient le mot de passe OBS)
 config.toml
 
+# Replays de référence et ce qui en dérive : pseudos et identifiants d'autres joueurs,
+# jamais dans Git (dépôt public). Restent sur le PC de Quentin.
+tests/fixtures/replays/*
+!tests/fixtures/replays/.gitkeep
+tests/snapshot/__snapshots__/
+
 # Données de travail et sorties
 *.mkv
 *.mp4

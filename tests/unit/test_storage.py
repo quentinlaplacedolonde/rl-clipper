@@ -143,3 +143,17 @@ def test_write_json_atomic_replaces(tmp_path: Path) -> None:
     write_json_atomic(path, {"schema_version": 1, "v": "é"})
     write_json_atomic(path, {"schema_version": 1, "v": 2})
     assert json.loads(path.read_text("utf-8")) == {"schema_version": 1, "v": 2}
+
+
+def test_reference_replays_are_ignored_by_git() -> None:
+    """Les replays (pseudos d'autres joueurs) ne doivent jamais entrer dans le dépôt public."""
+    import subprocess
+
+    root = Path(__file__).resolve().parents[2]
+    for rel in (
+        "tests/fixtures/replays/x.replay",
+        "tests/fixtures/replays/CHOIX.md",
+        "tests/snapshot/__snapshots__/test_moments.ambr",
+    ):
+        res = subprocess.run(["git", "check-ignore", "-q", rel], cwd=root, check=False)
+        assert res.returncode == 0, f"{rel} n'est pas ignoré par Git"

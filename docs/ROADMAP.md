@@ -29,7 +29,7 @@ Livrables : `spike/spike_statsapi.py` (~200 lignes), traces `spike/traces/*.json
 
 ## Phase 2 · Analyse et notation (1 semaine)
 
-- [ ] 🎮 Fournir 20 replays de référence variés dans `tests/fixtures/replays/` (buts aériens, arrêts, démos, prolongation) + une fiche `tests/fixtures/replays/CHOIX.md` avec les 3 moments que Quentin aurait choisis pour chacun.
+- [ ] 🎮 Fournir 20 replays de référence variés dans `tests/fixtures/replays/` (buts aériens, arrêts, démos, prolongation) + une fiche `tests/fixtures/replays/CHOIX.md` avec les 3 moments que Quentin aurait choisis pour chacun. Ces fichiers restent **hors de Git** (dépôt public).
 - [x] `config` : chargement et validation de `config.toml` (pydantic-settings) et de `scoring.yaml`.
 - [x] `storage` : SQLite, migration `001_init.sql` (tables `replay`, `job`, `stage_run`), chemins du workspace.
 - [x] `logs` : structlog JSON Lines, journal global + journal par job.

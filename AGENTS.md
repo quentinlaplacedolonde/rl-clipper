@@ -67,7 +67,7 @@ Avant de déclarer une tâche finie : `ruff`, `mypy` et `pytest` passent.
 - Le code tourne en **production sur Windows 10/11** seulement, mais la suite de tests par défaut doit passer **sous Linux et Windows** (CI sur les deux). Donc : `pathlib` partout, pas de chemins Windows en dur hors `config`, imports Windows (`pywin32`) protégés et isolés dans `env/` et `capture/`.
 - Les tests marqués `@pytest.mark.game` demandent le jeu ; ne les lance pas automatiquement.
 - Si tu travailles depuis Linux/macOS (ou dans le cloud), tu ne peux **pas** valider la capture réelle : écris le code contre les faux et laisse l'utilisateur lancer le spike et les tests `game` sur son PC.
-- Les replays de référence vont dans `tests/fixtures/replays/` (Git LFS). Ils n'existent pas encore : l'utilisateur doit en fournir (voir ROADMAP, phase 2).
+- Les replays de référence vont dans `tests/fixtures/replays/`, **hors de Git** (ils contiennent les pseudos d'autres joueurs et le dépôt est public), tout comme `CHOIX.md` et les instantanés qui en dérivent (`tests/snapshot/__snapshots__/`). Les tests qui en ont besoin utilisent la fixture `reference_replays` et sont sautés quand le dossier est vide (CI).
 
 ## Style de code
 

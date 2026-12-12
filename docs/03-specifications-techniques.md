@@ -652,7 +652,7 @@ La suite par défaut tourne sans Rocket League ni OBS, sur Windows et Linux, en 
 | Niveau | Ce qui est testé | Outils et données |
 | --- | --- | --- |
 | Unitaire | Évaluateur des règles `when`, notation, fusion et sélection, calcul de `in_s`/`out_s`, recalage par régression, validation du JSON de Claude Code | pytest, hypothesis pour les fenêtres qui se chevauchent |
-| Instantané | `moments.json` de 20 replays de référence ; `timeline.json` et script ffmpeg générés pour 5 cas | syrupy ; replays dans `tests/fixtures/replays/` (Git LFS) |
+| Instantané | `moments.json` de 20 replays de référence ; `timeline.json` et script ffmpeg générés pour 5 cas | syrupy ; replays dans `tests/fixtures/replays/`, hors de Git (décision du 12/12/2026) : ces tests ne tournent que sur le PC du joueur |
 | Contrat | Le faux serveur Stats API rejoue des traces enregistrées pendant le spike ; le `GameController` réel doit s'y comporter comme prévu (confirmations, délais, reconnexion) | `tests/fakes/fake_statsapi.py` (websockets), traces `.jsonl` |
 | Intégration | Job complet analyse → capture simulée → montage réel : le faux enregistreur produit des rushes synthétiques (`testsrc2` + horloge incrustée) et ffmpeg monte un vrai MP4 | ffmpeg, ffprobe pour vérifier 1080x1920, durée, -14 LUFS ± 1 |
 | API | Endpoints REST et WebSocket | httpx `AsyncClient`, pytest-asyncio |
@@ -695,7 +695,7 @@ rl-clipper/
   tests/
     unit/  snapshot/  contract/  integration/  api/  game/
     fakes/                  fake_statsapi.py, fake_recorder.py, fake_ai.py
-    fixtures/replays/       20 replays de référence (Git LFS)
+    fixtures/replays/       20 replays de référence (hors de Git)
   tools/
     acceptance.py  calibrate_scoring.py  fetch_ffmpeg.py
   packaging/

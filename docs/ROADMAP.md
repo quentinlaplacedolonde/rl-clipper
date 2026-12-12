@@ -38,7 +38,7 @@ Livrables : `spike/spike_statsapi.py` (~200 lignes), traces `spike/traces/*.json
 - [x] `scoring/rules.py` : évaluateur sûr des expressions `when` (variables, comparaisons, `and`/`or`/`abs`), tests unitaires + hypothesis.
 - [ ] `scoring/detect.py` : détection but, passe, tir cadré, arrêt, tir arrêté, démo, aérien (règles du tableau des specs).
 - [x] `scoring/score.py` et `select.py` : notation, fusion des fenêtres, sélection 3–6 moments, ordre accroche/corps/final, élargissement si < 30 s.
-- [ ] `scoring/shots.py` : moments → `ShotList` selon le style (Clean / Hype).
+- [x] `scoring/shots.py` : moments → `ShotList` selon le style (Clean / Hype).
 - [ ] CLI de débogage : `python -m rlclipper.analysis <replay>` qui affiche la frise et les moments en texte.
 - [ ] Tests instantanés (`syrupy`) de `moments.json` sur les 20 replays.
 - [ ] `tools/calibrate_scoring.py` : compare le top 6 aux choix de `CHOIX.md`.

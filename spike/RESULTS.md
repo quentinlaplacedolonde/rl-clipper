@@ -54,7 +54,16 @@ Structure observée de `UpdateState.Data` (types seulement) : `MatchGuid` ; `Pla
 
 Événements non listés par les specs mais reçus : `BoostPickup`, `ClockUpdatedSeconds`, `CrossbarHit`, `MatchCreated`, `MatchInitialized`, `PlayerJoined`, `CountdownBegin`, `RoundStarted`.
 
-## Jour 4 · Enregistrement OBS (10 plans)
+## Jour 4 · Enregistrement ffmpeg (10 plans)
+
+Essai 1 (12/12/2026, `record --frame 2560 --seconds 8`, h264_nvenc, RTX 3050, écran 1920x1080) :
+
+- **ffmpeg `ddagrab` filme l'écran tel quel : le jeu doit être au premier plan.** Ici, VS Code était devant : vidéo inutilisable (supprimée). D'où `--delay` (compte à rebours) et, dans l'agent, la surveillance du focus prévue par les specs.
+- ffmpeg met **1,1 s** entre son lancement et sa première image.
+- Recalage sur la partie continue (241 `UpdateState`) : pente horloge replay / horloge PC = 1,0034, **`drift_s` = 0,08 s** (limite 0,5 s).
+- **`Game.Elapsed` saute pendant le ralenti de but du jeu** (`GoalReplayStart` / `GoalReplayEnd`) : +8,8 s alors que `Frame` avance normalement. Le recalage doit s'arrêter au premier saut, et un plan ne doit pas inclure le ralenti de but automatique.
+- Un saut en arrière depuis la fin du replay recrée le match (`MatchDestroyed`, `PlayerLeft`, `MatchCreated`, `PlayerJoined`).
+
 
 | Plan | offset_s | drift_s | Durée fichier | OK ? |
 | --- | --- | --- | --- | --- |

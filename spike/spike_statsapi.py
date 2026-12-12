@@ -22,8 +22,8 @@ UpdateState change en conséquence (frame qui saute, bReplay qui passe à true..
 Jour 4 (`record`) : saute à --frame, lance ffmpeg ddagrab (enregistreur par défaut, voir
 DECISIONS.md), associe chaque UpdateState à l'horloge monotone, arrête ffmpeg après --seconds,
 puis ajuste horloge du replay = a * monotone + b. offset = temps du replay à la première frame
-du fichier ; drift = écart max à la droite. Le champ d'horloge (--clock) est à confirmer :
-TimeSeconds par défaut, Elapsed ou Frame à essayer.
+du fichier ; drift = écart max à la droite. Horloge : Game.Elapsed (temps du replay, observé au
+jour 2 ; TimeSeconds est le chrono du match, en secondes entières).
 """
 
 from __future__ import annotations
@@ -169,11 +169,21 @@ async def record(args: argparse.Namespace) -> None:
     out = TRACES / f"{trace.path.stem}.mkv"
     samples: list[tuple[float, float]] = []
     first_frame_ns: list[int] = []
+    jumped = False
+    for left in range(int(args.delay), 0, -1):
+        print(f"Mets Rocket League au premier plan... {left} s", flush=True)
+        await asyncio.sleep(1)
     async with websockets.connect(URL, ping_interval=None, max_size=None) as ws:
         seek = {"Command": "SeekReplay", "Data": {"Frame": args.frame}}
         await ws.send(json.dumps(seek))
         trace.write("out", seek)
-        await asyncio.sleep(1.0)
+        deadline = time.monotonic() + 5  # saut confirmé quand Frame est juste après la cible
+        while time.monotonic() < deadline:
+            msg = parse(await asyncio.wait_for(ws.recv(), timeout=5))
+            trace.write("in", msg)
+            frame = game_field(msg, "Frame")
+            if isinstance(frame, int) and args.frame <= frame <= args.frame + 90:
+                break
         # Popen volontaire : stdout lu dans un thread, on mesure l'instant de la 1re frame.
         proc = subprocess.Popen(  # noqa: ASYNC220
             ffmpeg_cmd(args, out), stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True
@@ -200,7 +210,13 @@ async def record(args: argparse.Namespace) -> None:
             trace.write("in", msg)
             clock = game_field(msg, args.clock)
             if isinstance(clock, int | float):
-                samples.append((now_ns / 1e9, float(clock) / (args.replay_fps or 1.0)))
+                sample = (now_ns / 1e9, float(clock) / (args.replay_fps or 1.0))
+                # Arrêt de la mesure au premier saut d'horloge (ralenti de but, fin du replay)
+                gap = (sample[1] - samples[-1][1]) - (sample[0] - samples[-1][0]) if samples else 0
+                if abs(gap) > 0.5:
+                    jumped = True
+                if not jumped:
+                    samples.append(sample)
         assert proc.stdin is not None
         proc.stdin.write("q")
         proc.stdin.close()
@@ -236,7 +252,8 @@ def main() -> None:
     p_rec = sub.add_parser("record")
     p_rec.add_argument("--frame", type=int, required=True, help="frame de départ (SeekReplay)")
     p_rec.add_argument("--seconds", type=float, default=8.0)
-    p_rec.add_argument("--clock", default="TimeSeconds", help="champ de Game : TimeSeconds...")
+    p_rec.add_argument("--delay", type=float, default=0, help="compte à rebours avant le saut")
+    p_rec.add_argument("--clock", default="Elapsed", help="champ de Game (Elapsed = temps replay)")
     p_rec.add_argument("--replay-fps", type=float, default=None, help="si --clock Frame")
     p_rec.add_argument("--ffmpeg", default="ffmpeg")
     p_rec.add_argument("--encoder", default="h264_nvenc", help="h264_amf, h264_qsv, libx264")

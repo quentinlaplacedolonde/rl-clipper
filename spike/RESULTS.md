@@ -9,6 +9,13 @@
 
 ## Jour 1 · Événements reçus
 
+Observations du 12/12/2026 (jeu lancé normalement depuis Epic, `EasyAntiCheat_EOS.exe` actif) :
+
+- Le journal du jeu confirme l'activation : `StatsAPI: PacketSendRate=(30.0000) Port=(49123) WebPort=(49124)`. Les deux ports écoutent sur `0.0.0.0`.
+- **Le WebSocket ne répond pas aux pings** : avec les réglages par défaut de `websockets` (ping toutes les 20 s), la connexion est coupée (`1011 keepalive ping timeout`). Le client doit se connecter avec `ping_interval=None`.
+- **Dans les menus : aucun message** (0 en 20 s, puis 0 en 40 s). Pas d'`UpdateState` hors partie ou replay.
+- Version Epic : les replays sont dans `Documents\My Games\Rocket League\TAGame\DemosEpic` (et non `Demos`).
+
 `PacketSendRate` utilisé : 30, dans `TAGame\Config\DefaultStatsAPI.ini` (pas de `TAStatsAPI.ini` dans cette installation ; valeur d'origine 0, sauvegarde `DefaultStatsAPI.ini.bak` à côté). Ports d'origine : `Port=49123`, `WebPort=49124`.
 
 | Événement | Reçu hors ligne ? | Reçu en ligne ? | Reçu pendant un replay ? | Fréquence observée | Remarques |
@@ -27,7 +34,7 @@ Structure réelle de `UpdateState.Data.Game` (coller un exemple) :
 
 | Commande | Données envoyées | EAC actif : résultat (acceptée / ignorée / refusée) | Délai de confirmation | Sans EAC : résultat | Remarques |
 | --- | --- | --- | --- | --- | --- |
-| LoadReplay | | | | | |
+| LoadReplay | `{"Path": "C:\\...\\DemosEpic\\48A28682….replay"}` (18:34:34 UTC) | aucun message en 30 s ; effet à l'écran à confirmer | — | | depuis les menus |
 | SeekReplay (Frame) | | | | | |
 | SeekReplay (TimeSeconds) | | | | | |
 | SetGameSpeed | | | | | |

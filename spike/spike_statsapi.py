@@ -90,18 +90,25 @@ async def listen(seconds: float | None) -> None:
     print(f"Connexion à {URL} ... trace : {trace.path}  (Ctrl+C pour arrêter)")
     start = time.monotonic()
     try:
-        async with websockets.connect(URL) as ws:
+        async with websockets.connect(URL, ping_interval=None, max_size=None) as ws:
             print("Connecté. Les événements autres que UpdateState s'affichent ici.")
             start = time.monotonic()
-            async for raw in ws:
+            while True:
+                left = None if not seconds else seconds - (time.monotonic() - start)
+                if left is not None and left <= 0:
+                    break
+                try:
+                    raw = await asyncio.wait_for(ws.recv(), timeout=left)
+                except TimeoutError:
+                    break
                 msg = parse(raw)
                 trace.write("in", msg)
                 name = msg.get("Event", "?") if isinstance(msg, dict) else "?"
                 counts[name] = counts.get(name, 0) + 1
                 if counts[name] == 1 or name != "UpdateState":
                     print(f"{name}: {json.dumps(msg, ensure_ascii=False)[:300]}")
-                if seconds and time.monotonic() - start > seconds:
-                    break
+    except websockets.ConnectionClosed as e:
+        print(f"Connexion fermée par le jeu : {e}")
     except OSError as e:
         print(f"Connexion impossible ({e}). Jeu lancé ? PacketSendRate > 0 ? Jeu relancé après ?")
     except (asyncio.CancelledError, KeyboardInterrupt):
@@ -116,7 +123,7 @@ async def listen(seconds: float | None) -> None:
 
 async def send(command: str, data: dict[str, Any], watch_s: float) -> None:
     trace = Trace()
-    async with websockets.connect(URL) as ws:
+    async with websockets.connect(URL, ping_interval=None, max_size=None) as ws:
         before = {"Frame": None, "bReplay": None}
         payload = {"Command": command, "Data": data}
         sent_ns = time.perf_counter_ns()
@@ -162,7 +169,7 @@ async def record(args: argparse.Namespace) -> None:
     out = TRACES / f"{trace.path.stem}.mkv"
     samples: list[tuple[float, float]] = []
     first_frame_ns: list[int] = []
-    async with websockets.connect(URL) as ws:
+    async with websockets.connect(URL, ping_interval=None, max_size=None) as ws:
         seek = {"Command": "SeekReplay", "Data": {"Frame": args.frame}}
         await ws.send(json.dumps(seek))
         trace.write("out", seek)

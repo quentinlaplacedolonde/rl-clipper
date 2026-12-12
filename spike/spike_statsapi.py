@@ -8,6 +8,7 @@ Usage :
     uv run python spike/spike_statsapi.py send LoadReplay '{"Path": "C:\\\\...\\\\X.replay"}'
     uv run python spike/spike_statsapi.py send SeekReplay '{"Frame": 4210}'
     uv run python spike/spike_statsapi.py send SetGameSpeed '{"Speed": 0.5}'
+    uv run python spike/spike_statsapi.py record --frame 4210 --seconds 8   # jour 4 (ffmpeg)
 
 Chaque session écrit spike/traces/<horodatage>.jsonl : une ligne par message reçu ou envoyé,
 avec l'horloge monotone (mono_ns). Ces traces servent ensuite aux tests de contrat.
@@ -18,7 +19,11 @@ Format des messages d'après la documentation officielle (voir docs/03, « Stats
 La Stats API ne renvoie pas d'accusé de réception : une commande est « confirmée » quand
 UpdateState change en conséquence (frame qui saute, bReplay qui passe à true...).
 
-TODO(spike) : jours 3-4 (ChangePOV, OBS, mesure offset/drift) à ajouter au fil du spike.
+Jour 4 (`record`) : saute à --frame, lance ffmpeg ddagrab (enregistreur par défaut, voir
+DECISIONS.md), associe chaque UpdateState à l'horloge monotone, arrête ffmpeg après --seconds,
+puis ajuste horloge du replay = a * monotone + b. offset = temps du replay à la première frame
+du fichier ; drift = écart max à la droite. Le champ d'horloge (--clock) est à confirmer :
+TimeSeconds par défaut, Elapsed ou Frame à essayer.
 """
 
 from __future__ import annotations
@@ -26,11 +31,15 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import re
+import subprocess
+import threading
 import time
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import websockets
 
 URL = "ws://127.0.0.1:49124"
@@ -116,6 +125,84 @@ async def send(command: str, data: dict[str, Any], watch_s: float) -> None:
     print(f"Trace : {trace.path}")
 
 
+def fit_clock(samples: list[tuple[float, float]], file_start_s: float) -> tuple[float, float]:
+    """(monotone s, horloge replay s) -> (offset = replay à file_start_s, drift max en s)."""
+    mono, replay = np.array(samples).T
+    a, b = np.polyfit(mono, replay, 1)
+    drift = float(np.max(np.abs(replay - (a * mono + b))))
+    return float(a * file_start_s + b), drift
+
+
+def ffmpeg_cmd(args: argparse.Namespace, out: Path) -> list[str]:
+    cmd = [args.ffmpeg, "-hide_banner", "-y", "-progress", "pipe:1", "-stats_period", "0.05"]
+    cmd += ["-f", "lavfi", "-i", f"ddagrab=output_idx=0:framerate={args.fps}"]
+    # Son du jeu : périphérique dshow (liste : ffmpeg -list_devices true -f dshow -i x)
+    if args.audio_device:
+        cmd += ["-f", "dshow", "-i", f"audio={args.audio_device}"]
+    quality = ["-crf", "18"] if args.encoder == "libx264" else ["-cq", "18"]
+    return [*cmd, "-c:v", args.encoder, *quality, str(out)]
+
+
+async def record(args: argparse.Namespace) -> None:
+    trace = Trace()
+    out = TRACES / f"{trace.path.stem}.mkv"
+    samples: list[tuple[float, float]] = []
+    first_frame_ns: list[int] = []
+    async with websockets.connect(URL) as ws:
+        seek = {"Command": "SeekReplay", "Data": {"Frame": args.frame}}
+        await ws.send(json.dumps(seek))
+        trace.write("out", seek)
+        await asyncio.sleep(1.0)
+        # Popen volontaire : stdout lu dans un thread, on mesure l'instant de la 1re frame.
+        proc = subprocess.Popen(  # noqa: ASYNC220
+            ffmpeg_cmd(args, out), stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True
+        )
+        launch_ns = time.perf_counter_ns()
+        trace.write("ffmpeg", {"launch_mono_ns": launch_ns, "cmd": proc.args})
+
+        def watch_progress() -> None:
+            assert proc.stdout is not None
+            for line in proc.stdout:
+                m = re.match(r"frame=(\d+)", line)
+                if m and int(m.group(1)) >= 1 and not first_frame_ns:
+                    first_frame_ns.append(time.perf_counter_ns())
+
+        threading.Thread(target=watch_progress, daemon=True).start()
+        deadline = time.monotonic() + args.seconds
+        while time.monotonic() < deadline:
+            try:
+                raw = await asyncio.wait_for(ws.recv(), timeout=deadline - time.monotonic())
+            except TimeoutError:
+                break
+            now_ns = time.perf_counter_ns()
+            msg = parse(raw)
+            trace.write("in", msg)
+            clock = game_field(msg, args.clock)
+            if isinstance(clock, int | float):
+                samples.append((now_ns / 1e9, float(clock) / (args.replay_fps or 1.0)))
+        assert proc.stdin is not None
+        proc.stdin.write("q")
+        proc.stdin.close()
+        proc.wait(timeout=15)
+    if len(samples) < 2 or not first_frame_ns:
+        print(f"Mesure impossible : {len(samples)} UpdateState avec {args.clock}, ffmpeg muet.")
+        return
+    offset, drift = fit_clock(samples, first_frame_ns[0] / 1e9)
+    offset_launch, _ = fit_clock(samples, launch_ns / 1e9)
+    result = {
+        "file": str(out),
+        "size_mb": round(out.stat().st_size / 1e6, 1) if out.exists() else None,
+        "updates": len(samples),
+        "replay_t_at_first_frame": round(offset, 3),
+        "replay_t_at_launch": round(offset_launch, 3),
+        "first_frame_after_launch_ms": round((first_frame_ns[0] - launch_ns) / 1e6, 1),
+        "drift_s": round(drift, 4),
+    }
+    trace.write("result", result)
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    print("À vérifier à l'œil : l'instant du replay visible sur la 1re image du .mkv.")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -125,9 +212,20 @@ def main() -> None:
     p_send.add_argument("command")
     p_send.add_argument("data", nargs="?", default="{}")
     p_send.add_argument("--watch", type=float, default=5.0)
+    p_rec = sub.add_parser("record")
+    p_rec.add_argument("--frame", type=int, required=True, help="frame de départ (SeekReplay)")
+    p_rec.add_argument("--seconds", type=float, default=8.0)
+    p_rec.add_argument("--clock", default="TimeSeconds", help="champ de Game : TimeSeconds...")
+    p_rec.add_argument("--replay-fps", type=float, default=None, help="si --clock Frame")
+    p_rec.add_argument("--ffmpeg", default="ffmpeg")
+    p_rec.add_argument("--encoder", default="h264_nvenc", help="h264_amf, h264_qsv, libx264")
+    p_rec.add_argument("--fps", type=int, default=60)
+    p_rec.add_argument("--audio-device", default=None, help="périphérique dshow (son du jeu)")
     args = ap.parse_args()
     if args.cmd == "listen":
         asyncio.run(listen(args.seconds))
+    elif args.cmd == "record":
+        asyncio.run(record(args))
     else:
         asyncio.run(send(args.command, json.loads(args.data), args.watch))
 

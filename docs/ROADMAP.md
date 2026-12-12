@@ -6,9 +6,9 @@ Légende : `[ ]` à faire · `[x]` fait · 🎮 demande le PC Windows avec Rocke
 
 ## Phase 0 · Mise en place (½ journée)
 
-- [ ] `git init`, premier commit du kit, `git lfs install` et `git lfs track "tests/fixtures/replays/*.replay"`.
-- [ ] `uv sync` puis `uv run pytest` : la suite de départ passe.
-- [ ] CI GitHub Actions verte (ruff, mypy, pytest sur Windows et Ubuntu).
+- [x] `git init`, premier commit du kit, `git lfs install` et `git lfs track "tests/fixtures/replays/*.replay"`.
+- [x] `uv sync` puis `uv run pytest` : la suite de départ passe.
+- [x] CI GitHub Actions verte (ruff, mypy, pytest sur Windows et Ubuntu).
 - [ ] 🎮 Installer OBS 30+, activer obs-websocket (port 4455, mot de passe), noter le mot de passe dans `config.toml` (copié depuis `config.example.toml`, hors Git).
 
 ## Phase 1 · Spike EAC et Stats API (1 semaine) — décide de tout le projet

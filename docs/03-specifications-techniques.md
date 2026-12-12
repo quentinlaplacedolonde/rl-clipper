@@ -111,6 +111,7 @@ class MatchData(BaseModel):
     touches: list[Touch]
     demos: list[DemoEvent]
     ball_track: str  # chemin vers ball.npz (t, x, y, z) échantillonné à 30 Hz
+    players_track: str  # chemin vers players.npz (t, ids, x, y, z) à 30 Hz (décision du 12/12/2026)
     parser: str  # "subtr-actor-py 3.1.2"
 
 
@@ -313,7 +314,7 @@ Tout vit sous `%LOCALAPPDATA%\RLClipper` ; chaque job a son dossier, ce qui rend
   scoring.yaml             barème (copié depuis le défaut au premier lancement)
   rlclipper.db             index SQLite
   music\                   titres libres de droits (mp3, wav, flac)
-  cache\<sha256>\          match.json, ball.npz, moments.json (par replay)
+  cache\<sha256>\          match.json, ball.npz, players.npz, moments.json (par replay)
   jobs\<job_id>\
     request.json           JobRequest figé à la création
     shots.json             ShotList
@@ -459,7 +460,7 @@ La notation est déterministe : même replay et même `scoring.yaml` donnent tou
 ### Extraction (module analysis)
 
 1. `subtr_actor.get_replay_meta(path)` (le paquet PyPI `subtr-actor-py` s'importe sous le nom `subtr_actor`) donne joueurs, équipes, arène, durée et buts.
-2. `get_ndarray_with_info_from_replay_filepath(path, global_feature_adders=["BallRigidBody", "CurrentTime"], player_feature_adders=["PlayerRigidBody", "PlayerBoost"], fps=30)` donne la trajectoire de la balle et des voitures à 30 Hz, stockée en `ball.npz`.
+2. `get_ndarray_with_info_from_replay_filepath(path, global_feature_adders=["BallRigidBody", "CurrentTime"], player_feature_adders=["PlayerRigidBody", "PlayerBoost"], fps=30)` donne la trajectoire de la balle et des voitures à 30 Hz, stockée en `ball.npz` (balle) et `players.npz` (voitures : `t` (N), `ids` (P), `x`, `y`, `z` de forme (N, P)).
 3. `get_stats_events(path)` fournit les touches et les démos quand le module les expose ; sinon les touches sont déduites des changements brusques de vitesse de la balle à moins de 200 uu d'une voiture.
 4. Conversion des vitesses : 1 uu = 1 cm, donc km/h = uu/s x 0,036.
 5. Le résultat est normalisé en `MatchData`, indépendant du parseur ; le parseur de repli `rrrocket` (`rrrocket --network-parse`) produit le même modèle.
@@ -475,6 +476,13 @@ La notation est déterministe : même replay et même `scoring.yaml` donnent tou
 | Tir arrêté | Tir cadré du joueur suivi suivi d'un arrêt adverse |
 | Démo | Événement de démolition dont l'attaquant est le joueur suivi |
 | Aérien | Série de touches du joueur suivi avec la voiture au-dessus de 300 uu, sans retour au sol entre elles |
+
+Précisions (décision du 12/12/2026, seuils à calibrer sur les replays de référence) :
+
+- **Terrain** : buts en y = ±5120 uu, demi-largeur 893 uu, hauteur 643 uu ; gravité 650 uu/s² ; l'équipe 0 (bleue) défend le but en y < 0. Balistique sans rebond ; une trajectoire qui passe sous le sol est comptée comme roulante.
+- **Hauteurs** : la hauteur des voitures vient de `players.npz`. Voiture « au sol » sous 50 uu ; une voiture à moins de 150 uu d'un mur latéral ou de fond n'est pas en l'air.
+- **Variables des règles** : `ball_z` d'un but = hauteur de la balle à la dernière touche du buteur ; `shot_kmh` d'un tir arrêté = vitesse de la balle après la touche ; `attacker_z` = hauteur de la voiture de l'attaquant à la démo ; `victim_had_shot_within_1s` = la victime a fait un tir cadré dans la seconde avant la démo ; `score_diff` = écart (équipe du joueur suivi - adversaire) avant l'action ; `winner` = but qui donne à l'équipe gagnante l'avance finale décisive.
+- **Aérien sans but** : une série suivie d'un but du joueur suivi dans les 3 s n'est pas un moment « aérien » (le but le couvre déjà).
 
 ### Notation
 

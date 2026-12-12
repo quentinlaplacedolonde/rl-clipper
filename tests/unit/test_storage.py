@@ -122,6 +122,7 @@ def test_write_json_atomic_model(tmp_path: Path) -> None:
         touches=[],
         demos=[],
         ball_track="ball.npz",
+        players_track="players.npz",
         parser="test",
     )
     path = tmp_path / "cache" / "match.json"

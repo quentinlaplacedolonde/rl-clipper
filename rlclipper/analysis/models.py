@@ -63,6 +63,7 @@ class MatchData(BaseModel):
     touches: list[Touch]
     demos: list[DemoEvent]
     ball_track: str  # chemin vers ball.npz (t, x, y, z) échantillonné à 30 Hz
+    players_track: str  # chemin vers players.npz (t, ids, x, y, z) à 30 Hz
     parser: str  # ex. "subtr-actor-py 3.1.2"
 
 

@@ -70,6 +70,7 @@ def test_match_data_schema_version() -> None:
         touches=[],
         demos=[],
         ball_track="ball.npz",
+        players_track="players.npz",
         parser="subtr-actor-py 3.1.2",
     )
     assert md.model_dump()["schema_version"] == 1

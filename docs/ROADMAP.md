@@ -36,7 +36,7 @@ Livrables : `spike/spike_statsapi.py` (~200 lignes), traces `spike/traces/*.json
 - [ ] `analysis` : `SubtrActorParser` → `MatchData` (`import subtr_actor` ; lire les signatures de get_replay_meta, get_ndarray_with_info_from_replay_filepath, get_stats_events), `ball.npz` à 30 Hz, conversion uu/s → km/h (× 0,036).
 - [ ] `analysis` : parseur de repli `RrrocketParser` (binaire optionnel).
 - [x] `scoring/rules.py` : évaluateur sûr des expressions `when` (variables, comparaisons, `and`/`or`/`abs`), tests unitaires + hypothesis.
-- [ ] `scoring/detect.py` : détection but, passe, tir cadré, arrêt, tir arrêté, démo, aérien (règles du tableau des specs).
+- [x] `scoring/detect.py` : détection but, passe, tir cadré, arrêt, tir arrêté, démo, aérien (règles du tableau des specs).
 - [x] `scoring/score.py` et `select.py` : notation, fusion des fenêtres, sélection 3–6 moments, ordre accroche/corps/final, élargissement si < 30 s.
 - [x] `scoring/shots.py` : moments → `ShotList` selon le style (Clean / Hype).
 - [ ] CLI de débogage : `python -m rlclipper.analysis <replay>` qui affiche la frise et les moments en texte.
@@ -99,6 +99,6 @@ Reprises des documents ; à compléter au fil de l'eau. Ne pas coder de réponse
 - [ ] Nom définitif sans « RL » ni « Rocket League » si l'outil est un jour partagé.
 - [ ] Port affiché dans la maquette (49123) vs WebSocket utilisé (49124) : l'UI affiche le port de `config.toml`.
 - [ ] Structure réelle des dictionnaires renvoyés par `subtr_actor.get_replay_meta` et `get_stats_events` (les stubs ne donnent que `dict[str, Any]`) : à relever sur un vrai replay avant d'écrire `SubtrActorParser` (phase 2).
-- [ ] Détection : `MatchData` ne garde que la trajectoire de la balle. Or « aérien sans retour au sol » et la variable `attacker_z` (démo en l'air) demandent la hauteur des voitures. Proposition : ajouter `players.npz` (t, id, x, y, z à 30 Hz) au cache, à côté de `ball.npz`.
-- [ ] Détection « tir cadré » / « arrêt » : dimensions du but non données par les specs. Proposition : constantes de terrain connues de la communauté (but en y = ±5120 uu, demi-largeur 893 uu, hauteur 643 uu, gravité 650 uu/s², équipe 0 = bleu qui défend y < 0), à vérifier sur les replays de référence.
-- [ ] `ball_z` du bonus « but aérien » : hauteur de la balle à la dernière touche du buteur (proposé) ou au passage de la ligne ?
+- [x] Détection : `MatchData` ne garde que la trajectoire de la balle. Or « aérien sans retour au sol » et la variable `attacker_z` (démo en l'air) demandent la hauteur des voitures. Proposition : ajouter `players.npz` (t, id, x, y, z à 30 Hz) au cache, à côté de `ball.npz`.
+- [x] Détection « tir cadré » / « arrêt » : dimensions du but non données par les specs. Proposition : constantes de terrain connues de la communauté (but en y = ±5120 uu, demi-largeur 893 uu, hauteur 643 uu, gravité 650 uu/s², équipe 0 = bleu qui défend y < 0), à vérifier sur les replays de référence.
+- [x] `ball_z` du bonus « but aérien » : hauteur de la balle à la dernière touche du buteur (proposé) ou au passage de la ligne ?

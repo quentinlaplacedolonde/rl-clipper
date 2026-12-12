@@ -3,13 +3,13 @@
 À remplir pendant la semaine du spike (voir `docs/ROADMAP.md`, phase 1). Une case vide = pas encore testé.
 
 - Version du jeu :
-- Plateforme (Steam / Epic) :
-- Version d'OBS :
-- Date :
+- Plateforme (Steam / Epic) : Epic (`C:\Program Files\Epic Games\rocketleague`)
+- Enregistreur : ffmpeg 9.1 (gyan.dev), OBS abandonné (voir DECISIONS.md)
+- Date : début le 12/12/2026
 
 ## Jour 1 · Événements reçus
 
-`PacketSendRate` utilisé : 30
+`PacketSendRate` utilisé : 30, dans `TAGame\Config\DefaultStatsAPI.ini` (pas de `TAStatsAPI.ini` dans cette installation ; valeur d'origine 0, sauvegarde `DefaultStatsAPI.ini.bak` à côté). Ports d'origine : `Port=49123`, `WebPort=49124`.
 
 | Événement | Reçu hors ligne ? | Reçu en ligne ? | Reçu pendant un replay ? | Fréquence observée | Remarques |
 | --- | --- | --- | --- | --- | --- |

@@ -110,8 +110,8 @@ class MatchData(BaseModel):
     goals: list[GoalEvent]
     touches: list[Touch]
     demos: list[DemoEvent]
-    ball_track: str  # chemin vers ball.npz (t, x, y, z) échantillonné à 30 Hz
-    players_track: str  # chemin vers players.npz (t, ids, x, y, z) à 30 Hz (décision du 12/12/2026)
+    ball_track: str  # chemin vers ball.npz (t, x, y, z), une ligne par frame du fichier
+    players_track: str  # chemin vers players.npz (t, ids, x, y, z), par frame
     parser: str  # "subtr-actor-py 3.1.2"
 
 
@@ -463,9 +463,9 @@ La notation est déterministe : même replay et même `scoring.yaml` donnent tou
 
 ### Extraction (module analysis)
 
-1. `subtr_actor.get_replay_meta(path)` (le paquet PyPI `subtr-actor-py` s'importe sous le nom `subtr_actor`) donne joueurs, équipes, arène, durée et buts.
-2. `get_ndarray_with_info_from_replay_filepath(path, global_feature_adders=["BallRigidBody", "CurrentTime"], player_feature_adders=["PlayerRigidBody", "PlayerBoost"], fps=30)` donne la trajectoire de la balle et des voitures à 30 Hz, stockée en `ball.npz` (balle) et `players.npz` (voitures : `t` (N), `ids` (P), `x`, `y`, `z` de forme (N, P)).
-3. `get_stats_events(path)` fournit les touches et les démos quand le module les expose ; sinon les touches sont déduites des changements brusques de vitesse de la balle à moins de 200 uu d'une voiture.
+1. `subtr_actor.get_replay_frames_data(path)` (le paquet PyPI `subtr-actor-py` s'importe sous le nom `subtr_actor`) donne, en un appel, toutes les frames du fichier (numéro et temps), la balle et les voitures par frame, les joueurs (`meta.team_zero/team_one`), les en-têtes (`MapName`, `NumFrames`…), les buts (`goal_events`), les touches (`touch_events`), les démos (`demolish_infos`) et les passes (`player_stat_events` de type `Assist`). Décision du 13/12/2026 : on n'utilise ni `get_ndarray_with_info_from_replay_filepath` ni `get_stats_events`.
+2. Trajectoires gardées **aux frames du fichier** (indice = numéro de frame, `t` = temps de la frame, qui ne commence pas à 0) et non rééchantillonnées à 30 Hz : `ball.npz` (balle ; une frame vide reprend la dernière position connue) et `players.npz` (voitures : `t` (N), `ids` (P), `x`, `y`, `z` de forme (N, P), NaN quand la voiture n'existe pas). Ainsi temps ↔ frame est exact pour `SeekReplay`.
+3. Identifiant d'un joueur : `Plateforme:id` (`Epic:…`, `Xbox:…`, `PlayStation:<online_id>`). Une touche sans joueur est attribuée à la voiture la plus proche de la balle dans l'équipe indiquée. Vitesse d'une touche : balle 2 frames après ; d'un but : maximum sur les 3 frames qui le précèdent. But en prolongation : le coup d'envoi qui le précède (balle posée au centre) a eu lieu chrono à 0 ; en prolongation `clock_s` compte le temps joué depuis ce coup d'envoi. Le joueur suivi est marqué par son pseudo (`mark_tracked`, sinon `E_PLAYER_NOT_FOUND`).
 4. Conversion des vitesses : 1 uu = 1 cm, donc km/h = uu/s x 0,036.
 5. Le résultat est normalisé en `MatchData`, indépendant du parseur ; le parseur de repli `rrrocket` (`rrrocket --network-parse`) produit le même modèle.
 

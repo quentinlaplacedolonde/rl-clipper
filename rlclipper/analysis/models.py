@@ -39,7 +39,7 @@ class GoalEvent(BaseModel):
     team: Literal[0, 1]
     speed_kmh: float
     score_after: tuple[int, int]
-    clock_s: float
+    clock_s: float  # chrono restant ; en prolongation, temps joué depuis son coup d'envoi
     overtime: bool
 
 
@@ -62,9 +62,10 @@ class MatchData(BaseModel):
     goals: list[GoalEvent]
     touches: list[Touch]
     demos: list[DemoEvent]
-    ball_track: str  # chemin vers ball.npz (t, x, y, z) échantillonné à 30 Hz
-    players_track: str  # chemin vers players.npz (t, ids, x, y, z) à 30 Hz
+    ball_track: str  # chemin vers ball.npz (t, x, y, z), une ligne par frame du fichier
+    players_track: str  # chemin vers players.npz (t, ids, x, y, z), par frame du fichier
     parser: str  # ex. "subtr-actor-py 3.1.2"
 
 
 UU_PER_S_TO_KMH = 0.036  # 1 uu = 1 cm, donc km/h = uu/s x 0,036
+AERIAL_Z = 300.0  # voiture au-dessus de 300 uu = en l'air (specs, « Détection des actions »)

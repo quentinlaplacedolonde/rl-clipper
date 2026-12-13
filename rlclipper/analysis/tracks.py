@@ -1,4 +1,4 @@
-"""Trajectoires échantillonnées à 30 Hz : balle (ball.npz) et voitures (players.npz).
+"""Trajectoires aux frames du fichier replay : balle (ball.npz) et voitures (players.npz).
 
 Specs : « Extraction (module analysis) ». Positions en uu, temps en secondes de replay.
 - ball.npz    : t (N), x (N), y (N), z (N)

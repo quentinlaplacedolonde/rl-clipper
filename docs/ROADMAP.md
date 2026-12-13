@@ -33,7 +33,7 @@ Livrables : `spike/spike_statsapi.py` (~200 lignes), traces `spike/traces/*.json
 - [x] `config` : chargement et validation de `config.toml` (pydantic-settings) et de `scoring.yaml`.
 - [x] `storage` : SQLite, migration `001_init.sql` (tables `replay`, `job`, `stage_run`), chemins du workspace.
 - [x] `logs` : structlog JSON Lines, journal global + journal par job.
-- [ ] `analysis` : `SubtrActorParser` → `MatchData` (`import subtr_actor` ; lire les signatures de get_replay_meta, get_ndarray_with_info_from_replay_filepath, get_stats_events), `ball.npz` à 30 Hz, conversion uu/s → km/h (× 0,036).
+- [x] `analysis` : `SubtrActorParser` → `MatchData` (`import subtr_actor` ; lire les signatures de get_replay_meta, get_ndarray_with_info_from_replay_filepath, get_stats_events), `ball.npz` à 30 Hz, conversion uu/s → km/h (× 0,036).
 - [ ] `analysis` : parseur de repli `RrrocketParser` (binaire optionnel).
 - [x] `scoring/rules.py` : évaluateur sûr des expressions `when` (variables, comparaisons, `and`/`or`/`abs`), tests unitaires + hypothesis.
 - [x] `scoring/detect.py` : détection but, passe, tir cadré, arrêt, tir arrêté, démo, aérien (règles du tableau des specs).

@@ -12,7 +12,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from rlclipper.analysis.models import GoalEvent, MatchData, Touch
+from rlclipper.analysis.models import AERIAL_Z, GoalEvent, MatchData, Touch
 from rlclipper.analysis.tracks import Array, BallTrack, PlayerTracks
 from rlclipper.scoring.models import Action, MomentKind
 
@@ -24,7 +24,6 @@ GRAVITY = 650.0
 FIELD_HALF_X = 4096.0
 WALL_MARGIN = 150.0  # voiture à moins de 150 uu d'un mur = sur le mur, pas en l'air
 GROUND_Z = 50.0  # voiture sous 50 uu = au sol
-AERIAL_Z = 300.0  # voiture au-dessus de 300 uu = en l'air (specs)
 UU_PER_S_TO_KMH = 0.036
 
 HORIZON_S = 2.0  # extrapolation balistique (tir cadré, arrêt)

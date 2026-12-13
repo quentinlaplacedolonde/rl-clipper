@@ -75,12 +75,13 @@ class Workspace:
 
 
 class ReplayCache:
-    """cache\\<sha256>\\ : match.json, ball.npz, moments.json."""
+    """cache\\<sha256>\\ : match.json, ball.npz, players.npz, moments.json."""
 
     def __init__(self, path: Path) -> None:
         self.path = path
         self.match = path / "match.json"
         self.ball = path / "ball.npz"
+        self.players = path / "players.npz"
         self.moments = path / "moments.json"
 
 

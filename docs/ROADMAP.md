@@ -92,7 +92,7 @@ Reprises des documents ; à compléter au fil de l'eau. Ne pas coder de réponse
 
 - [x] Les commandes de replay de la Stats API fonctionnent-elles avec EAC actif ? → **oui** (spike du 12/12/2026)
 - [x] Quelles valeurs accepte `ChangePOV.Perspective`, quel format pour `Focus`, et existe-t-il une caméra libre pilotable ? → `PlayerView`, `AutoCam`, `Fly`, `SoftAttach`, `HardAttach` ; `Focus` = `Shortcut` entier ; caméra libre non pilotable, pas de ballcam
-- [ ] HUD : `SetHUDVisibility` masque score et chrono mais **pas la barre d'avancement du replay ni le nom du joueur suivi**. Les cacher autrement (réglage du jeu ?) ou recadrer au montage ?
+- [x] HUD : `SetHUDVisibility` laisse la barre du replay, la jauge de boost et les pseudos → **touche H du jeu** pressée à la main avant la capture (13/12/2026)
 - [x] `Game.Frame` pendant un replay correspond-il exactement aux frames lues par subtr-actor-py ? → **oui, identique** ; `TimeSeconds` = chrono, à ne pas utiliser pour sauter
 - [ ] `get_stats_events` de subtr-actor-py expose-t-il les arrêts et les tirs ? (phase 2)
 - [ ] Le jeu sauvegarde-t-il automatiquement les replays, ou faut-il le faire à la main après chaque partie ?

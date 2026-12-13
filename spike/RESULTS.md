@@ -94,7 +94,11 @@ Essais 2 à 11 (13/12/2026, même réglage, Rocket League au premier plan, repla
 
 Comparaison `gdigrab` (13/12/2026, `record --grabber gdigrab`, fenêtre « Rocket League (64-bit, DX11, Cooked) ») : **inutilisable**. 2 lancements sur 3 échouent (`Error opening input: I/O error`, fenêtre introuvable) ; le seul fichier obtenu (1 Mo pour 6 s, 42 i/s) montre une **image figée** après 1,5 s (`freezedetect`) : le jeu DX11 ne se rafraîchit pas en GDI. **Mode retenu : `ddagrab`**, sans repli `gdigrab`.
 
-Ralenti pendant l'enregistrement : `SetGameSpeed {"Speed": 0.5}` puis `record` : pente horloge replay / horloge PC = **0,49997** (résidu 6 ms). Le contrôle à l'image n'a pas pu être fait (le jeu n'était plus au premier plan, vidéo supprimée) : à refaire.
+Ralenti pendant l'enregistrement : `SetGameSpeed {"Speed": 0.5}` puis `record` : pente horloge replay / horloge PC = **0,49997** (résidu 6 ms). Le contrôle à l'image n'a pas pu être fait (le jeu n'était plus au premier plan, vidéo supprimée).
+
+Ralenti, 2e essai (13/12/2026) : pente **0,5** (157,016 − 156,691 en 0,65 s), résidu 0,4 ms. Touche de balle prédite à 8,92 s de vidéo ((161,30 − 157,016) / 0,5 + 0,34), vue à **8,85 s** : écart 0,07 s ; le mouvement est bien ralenti à l'image. Le 1er essai était resté figé : le replay était en pause (aucun `MatchUnpaused` après le saut). **Le saut ne relance pas un replay en pause : envoyer `SetMatchPaused {"bPaused": false}` avant de filmer.**
+
+HUD : la **touche H** du jeu (appuis successifs : plus ou moins d'informations) masque tout, y compris la barre de contrôle du replay, la jauge de boost et les pseudos (vérifié à l'image). Aucune commande Stats API ne le fait : c'est une étape manuelle avant la capture.
 
 - [x] Tout marche avec EAC actif
 - [ ] Marche seulement sans EAC (procédure de lancement pour le joueur : …)
@@ -105,9 +109,9 @@ Ralenti pendant l'enregistrement : `SetGameSpeed {"Speed": 0.5}` puis `record` :
 
 Un but filmé automatiquement, sans toucher au jeu, caméra et ralenti appliqués, coupe à ± 0,2 s, avec EAC actif ou dans un mode sans EAC acceptable.
 
-**Résultat (13/12/2026) : atteint en grande partie, deux points restent à confirmer à l'image.**
+**Résultat (13/12/2026) : critère de passage atteint.**
 
 - Atteint : but filmé automatiquement (plan 2, but du joueur suivi visible à 4,85 s pour 4,815 s prédit, soit 0,035 s d'écart), sans toucher au jeu, caméra joueur appliquée, coupe à ± 0,2 s avec la correction fixe de 0,34 s, EAC actif.
-- Ralenti : appliqué selon l'horloge du replay (pente 0,5), pas encore vu à l'image.
-- À résoudre avant la capture réelle : la barre de contrôle du replay, la jauge de boost et les pseudos restent à l'écran malgré `SetHUDVisibility`.
+- Ralenti : appliqué (pente 0,5) et vu à l'image (écart 0,07 s).
+- HUD : masqué en entier par la touche H du jeu, à presser à la main avant la capture (l'interface le demandera).
 - Scénario retenu : **« pas de caméra libre »** (vue joueur seulement, ralenti en jeu possible).

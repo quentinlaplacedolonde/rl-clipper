@@ -60,7 +60,8 @@ SEEK_BY_FRAME_EXACT: Final[bool | None] = True
 
 # Observé au spike (EAC actif, version Epic) : LoadReplay, SeekReplay (Frame), SetGameSpeed,
 # SetMatchPaused, ChangePOV (Focus), SetHUDVisibility acceptés. Le HUD masqué laisse la
-# barre de contrôle du replay, la jauge de boost et les pseudos au-dessus des voitures.
+# barre de contrôle du replay, la jauge de boost et les pseudos au-dessus des voitures :
+# la touche H du jeu masque tout (étape manuelle, aucune commande ne le fait).
 WORKS_WITH_EAC: Final[bool | None] = True
 
 # Observé au spike : le jeu ré-analyse `Data` sans les échappements JSON. Une chaîne ne doit

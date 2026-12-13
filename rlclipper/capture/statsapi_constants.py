@@ -59,7 +59,8 @@ FOCUS_FORMAT: Final[str | None] = "shortcut:int"
 SEEK_BY_FRAME_EXACT: Final[bool | None] = True
 
 # Observé au spike (EAC actif, version Epic) : LoadReplay, SeekReplay (Frame), SetGameSpeed,
-# SetMatchPaused, ChangePOV (Focus) acceptés. SetHUDVisibility reçu, effet à confirmer.
+# SetMatchPaused, ChangePOV (Focus), SetHUDVisibility acceptés. Le HUD masqué laisse la
+# barre de contrôle du replay, la jauge de boost et les pseudos au-dessus des voitures.
 WORKS_WITH_EAC: Final[bool | None] = True
 
 # Observé au spike : le jeu ré-analyse `Data` sans les échappements JSON. Une chaîne ne doit
@@ -71,3 +72,18 @@ WS_PING_INTERVAL: Final = None
 
 # Observé au spike : `Data` des événements entrants est une chaîne JSON à décoder à nouveau.
 EVENT_DATA_IS_JSON_STRING: Final = True
+
+# Mesuré au spike (jour 4, 10 plans) : après un SeekReplay, le replay cale ~0,4 s puis
+# rattrape ; ensuite horloge replay = horloge PC (pente 1,000, résidu <= 2 ms).
+# Les mesures d'horloge prises avant ce délai sont à ignorer.
+SEEK_SETTLE_S: Final = 0.5
+
+# Mesuré au spike (ffmpeg ddagrab + h264_nvenc, RTX 3050) : l'image filmée retarde de ~0,34 s
+# sur l'instant prédit par l'horloge replay à la 1re image annoncée par `-progress`.
+# À soustraire de l'offset (temps replay à la 1re image) avant de couper.
+CAPTURE_LAG_S: Final = 0.34
+
+# Observé au spike : en lecture de replay, le ralenti de but automatique est sauté.
+# ~3 s après GoalScored arrivent GoalReplayStart puis GoalReplayEnd (50 ms) et Elapsed
+# bondit de ~8,7 s : un plan doit finir avant ce saut.
+GOAL_REPLAY_JUMP_AFTER_S: Final = 3.0

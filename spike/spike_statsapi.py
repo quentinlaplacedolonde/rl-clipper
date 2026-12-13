@@ -156,7 +156,10 @@ def fit_clock(samples: list[tuple[float, float]], file_start_s: float) -> tuple[
 
 def ffmpeg_cmd(args: argparse.Namespace, out: Path) -> list[str]:
     cmd = [args.ffmpeg, "-hide_banner", "-y", "-progress", "pipe:1", "-stats_period", "0.05"]
-    cmd += ["-f", "lavfi", "-i", f"ddagrab=output_idx=0:framerate={args.fps}"]
+    if args.grabber == "gdigrab":  # repli : capture GDI de la fenêtre du jeu
+        cmd += ["-f", "gdigrab", "-framerate", str(args.fps), "-i", f"title={args.window}"]
+    else:
+        cmd += ["-f", "lavfi", "-i", f"ddagrab=output_idx=0:framerate={args.fps}"]
     # Son du jeu : périphérique dshow (liste : ffmpeg -list_devices true -f dshow -i x)
     if args.audio_device:
         cmd += ["-f", "dshow", "-i", f"audio={args.audio_device}"]
@@ -215,7 +218,8 @@ async def record(args: argparse.Namespace) -> None:
                 gap = (sample[1] - samples[-1][1]) - (sample[0] - samples[-1][0]) if samples else 0
                 if abs(gap) > 0.5:
                     jumped = True
-                if not jumped:
+                # Après un saut, le replay cale ~0,4 s puis rattrape : hors ajustement
+                if not jumped and now_ns - launch_ns > args.settle * 1e9:
                     samples.append(sample)
         assert proc.stdin is not None
         proc.stdin.write("q")
@@ -258,6 +262,9 @@ def main() -> None:
     p_rec.add_argument("--ffmpeg", default="ffmpeg")
     p_rec.add_argument("--encoder", default="h264_nvenc", help="h264_amf, h264_qsv, libx264")
     p_rec.add_argument("--fps", type=int, default=60)
+    p_rec.add_argument("--grabber", choices=["ddagrab", "gdigrab"], default="ddagrab")
+    p_rec.add_argument("--window", default="Rocket League (64-bit, DX11, Cooked)")
+    p_rec.add_argument("--settle", type=float, default=0.5, help="s ignorées après le saut")
     p_rec.add_argument("--audio-device", default=None, help="périphérique dshow (son du jeu)")
     args = ap.parse_args()
     if args.cmd == "listen":

@@ -65,22 +65,49 @@ Essai 1 (12/12/2026, `record --frame 2560 --seconds 8`, h264_nvenc, RTX 3050, é
 - Un saut en arrière depuis la fin du replay recrée le match (`MatchDestroyed`, `PlayerLeft`, `MatchCreated`, `PlayerJoined`).
 
 
-| Plan | offset_s | drift_s | Durée fichier | OK ? |
-| --- | --- | --- | --- | --- |
-| 1 | | | | |
+Essais 2 à 11 (13/12/2026, même réglage, Rocket League au premier plan, replay « clipper », vue joueur, HUD masqué). Recalage sur les `UpdateState` reçus **0,5 s après** le lancement d'ffmpeg (`--settle`) :
 
-- Précision de coupe ± 0,2 s atteinte : oui / non
-- Taille disque par minute de rush (CQP 18, 1080p60) :
+- **Après un `SeekReplay`, le replay cale environ 0,4 s puis rattrape** (Elapsed avance de 0,16 s en 0,36 s, puis bondit). Passé ce délai, la pente est **1,000** et le résidu **≤ 2 ms** sur tous les plans. Le pré-roll de 1 s des plans couvre ce calage.
+- **Retard image constant d'environ 0,34 s** entre l'instant prédit par la Stats API (`offset_s` = temps replay à la 1re image annoncée par `-progress`) et l'image réellement filmée. Mesuré sur 3 touches de balle visibles (étincelle au contact) : 0,29 / 0,37 / 0,37 s, précision de lecture ± 0,05 s. Cause probable : `-progress` annonce la 1re image avec la latence de l'encodeur. Une correction fixe suffit : `CAPTURE_LAG_S = 0,34` dans `statsapi_constants.py`.
+- ffmpeg met **0,61 à 0,74 s** entre son lancement et sa 1re image annoncée (1,1 s à l'essai 1, jeu en arrière-plan).
+- **Ralenti de but en mode replay : sauté.** `GoalScored` arrive au but, puis ~3 s plus tard `GoalReplayStart` et `GoalReplayEnd` à 50 ms d'écart, `Elapsed` bondit de ~8,7 s et le coup d'envoi suivant commence (`CountdownBegin`). Un plan qui contient un but doit donc finir moins de ~3 s après lui.
+- **Restent à l'écran malgré `SetHUDVisibility false` :** la barre de contrôle du replay en bas (vitesse « MAJ GAUCHE 100 % », vue, nom du joueur suivi, frise des buts), « F Effets spéciaux » en bas à gauche, la jauge de boost en bas à droite et les étiquettes de pseudo au-dessus des voitures. Un recadrage 9:16 au centre garde le bas de la barre et le nom du joueur.
+
+| Plan | Frame de départ | offset_s (temps replay à la 1re image) | drift_s | Durée fichier | OK ? |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 2560 | 134,208 | 0,001 | 7,6 s | oui |
+| 2 | 2900 | 157,626 | 0,0007 | 5,7 s | oui |
+| 3 | 3280 | 180,954 | 0,0009 | 5,9 s | oui |
+| 4 | 4000 | 214,621 | 0,0011 | 5,7 s | oui |
+| 5 | 1000 | 62,095 | 0,0008 | 5,7 s | oui |
+| 6 | 4380 | 240,819 | 0,002 | 5,7 s | oui |
+| 7 | 4830 | 270,298 | 0,0009 | 5,7 s | oui |
+| 8 | 5500 | 309,915 | 0,001 | 5,7 s | oui |
+| 9 | 6050 | 335,155 | 0,0022 | 5,7 s | oui |
+| 10 | 7460 | 408,675 | 0,0007 | 5,7 s | oui |
+
+- Précision de coupe ± 0,2 s atteinte : **oui**, avec la correction fixe de 0,34 s (écart résiduel observé ≤ 0,05 s, à la précision de lecture près).
+- Taille disque par minute de rush (h264_nvenc `-cq 18`, 1080p60) : **~326 Mo/min** (321,5 Mo pour 59,2 s).
+- Son du jeu : **non capté**. Cette version d'ffmpeg n'a pas d'entrée WASAPI (périphériques : `dshow`, `gdigrab`, `openal`…) et Windows ne montre qu'un micro en `dshow` (pas de « Mixage stéréo »). Comme prévu par les specs, le plan est muet et le montage utilise la musique seule. Piste pour plus tard : capter la sortie son en WASAPI loopback depuis Python, à côté d'ffmpeg (nouvelle dépendance à valider).
 
 ## Jour 5 · Mode retenu
 
-- [ ] Tout marche avec EAC actif
+Comparaison `gdigrab` (13/12/2026, `record --grabber gdigrab`, fenêtre « Rocket League (64-bit, DX11, Cooked) ») : **inutilisable**. 2 lancements sur 3 échouent (`Error opening input: I/O error`, fenêtre introuvable) ; le seul fichier obtenu (1 Mo pour 6 s, 42 i/s) montre une **image figée** après 1,5 s (`freezedetect`) : le jeu DX11 ne se rafraîchit pas en GDI. **Mode retenu : `ddagrab`**, sans repli `gdigrab`.
+
+Ralenti pendant l'enregistrement : `SetGameSpeed {"Speed": 0.5}` puis `record` : pente horloge replay / horloge PC = **0,49997** (résidu 6 ms). Le contrôle à l'image n'a pas pu être fait (le jeu n'était plus au premier plan, vidéo supprimée) : à refaire.
+
+- [x] Tout marche avec EAC actif
 - [ ] Marche seulement sans EAC (procédure de lancement pour le joueur : …)
-- [ ] Pas de caméra libre / pas de vitesse (ralenti au montage)
+- [x] Pas de caméra libre (vue joueur seulement) ; la vitesse marche (ralenti en jeu)
 - [ ] Commandes de replay inutilisables : bascule sur `VideoImporter`
 
 ## Critère de passage
 
 Un but filmé automatiquement, sans toucher au jeu, caméra et ralenti appliqués, coupe à ± 0,2 s, avec EAC actif ou dans un mode sans EAC acceptable.
 
-**Résultat :** à remplir
+**Résultat (13/12/2026) : atteint en grande partie, deux points restent à confirmer à l'image.**
+
+- Atteint : but filmé automatiquement (plan 2, but du joueur suivi visible à 4,85 s pour 4,815 s prédit, soit 0,035 s d'écart), sans toucher au jeu, caméra joueur appliquée, coupe à ± 0,2 s avec la correction fixe de 0,34 s, EAC actif.
+- Ralenti : appliqué selon l'horloge du replay (pente 0,5), pas encore vu à l'image.
+- À résoudre avant la capture réelle : la barre de contrôle du replay, la jauge de boost et les pseudos restent à l'écran malgré `SetHUDVisibility`.
+- Scénario retenu : **« pas de caméra libre »** (vue joueur seulement, ralenti en jeu possible).

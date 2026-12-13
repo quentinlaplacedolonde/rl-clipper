@@ -34,7 +34,7 @@ Livrables : `spike/spike_statsapi.py` (~200 lignes), traces `spike/traces/*.json
 - [x] `storage` : SQLite, migration `001_init.sql` (tables `replay`, `job`, `stage_run`), chemins du workspace.
 - [x] `logs` : structlog JSON Lines, journal global + journal par job.
 - [x] `analysis` : `SubtrActorParser` → `MatchData` (`import subtr_actor` ; lire les signatures de get_replay_meta, get_ndarray_with_info_from_replay_filepath, get_stats_events), `ball.npz` à 30 Hz, conversion uu/s → km/h (× 0,036).
-- [ ] `analysis` : parseur de repli `RrrocketParser` (binaire optionnel).
+- [x] `analysis` : parseur de repli `RrrocketParser` (binaire optionnel).
 - [x] `scoring/rules.py` : évaluateur sûr des expressions `when` (variables, comparaisons, `and`/`or`/`abs`), tests unitaires + hypothesis.
 - [x] `scoring/detect.py` : détection but, passe, tir cadré, arrêt, tir arrêté, démo, aérien (règles du tableau des specs).
 - [x] `scoring/score.py` et `select.py` : notation, fusion des fenêtres, sélection 3–6 moments, ordre accroche/corps/final, élargissement si < 30 s.

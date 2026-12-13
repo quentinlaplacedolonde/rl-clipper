@@ -69,7 +69,7 @@ def _location(frame: Any) -> tuple[float, float, float]:
     return _vec(frame["Data"].get("rigid_body", {}).get("location"))
 
 
-def _fill_gaps(pos: Array) -> Array:
+def fill_gaps(pos: Array) -> Array:
     """Balle : une frame vide reprend la position connue la plus proche (avant, sinon après)."""
     out = pos.copy()
     ok = ~np.isnan(out[:, 0])
@@ -108,7 +108,7 @@ def _players(fd: Frames) -> tuple[list[PlayerInfo], list[str]]:
     return list(infos.values()), car_ids
 
 
-def _nearest_car(cars: PlayerTracks, frame: int, ball: Array, team_ids: set[str]) -> str | None:
+def nearest_car(cars: PlayerTracks, frame: int, ball: Array, team_ids: set[str]) -> str | None:
     best, best_d = None, np.inf
     for j, pid in enumerate(cars.ids):
         if team_ids and pid not in team_ids:
@@ -140,7 +140,7 @@ def _touches(
         else:  # touche sans joueur : voiture la plus proche de l'équipe indiquée
             team = None if ev.get("team_is_team_0") is None else (0 if ev["team_is_team_0"] else 1)
             team_ids = {p for p, t in team_of.items() if t == team} if team is not None else set()
-            pid = _nearest_car(cars, frame, pos, team_ids)
+            pid = nearest_car(cars, frame, pos, team_ids)
         if pid is None:
             continue
         speed = float(np.linalg.norm(ball.velocity_after(float(ball.t[frame]))))
@@ -157,7 +157,7 @@ def _touches(
     return out
 
 
-def _is_overtime(ball: BallTrack, seconds_remaining: Array, frame: int) -> bool:
+def is_overtime(ball: BallTrack, seconds_remaining: Array, frame: int) -> bool:
     """Prolongation : le coup d'envoi qui précède le but a eu lieu chrono à 0."""
     pos = ball.pos[: frame + 1]
     centred = (
@@ -192,7 +192,7 @@ def _goals(fd: Frames, ball: BallTrack, seconds_remaining: Array) -> list[GoalEv
                 speed_kmh=round(float(np.nanmax(speeds)) * UU_PER_S_TO_KMH, 1),
                 score_after=(int(ev["team_zero_score"]), int(ev["team_one_score"])),
                 clock_s=float(seconds_remaining[frame]),
-                overtime=_is_overtime(ball, seconds_remaining, frame),
+                overtime=is_overtime(ball, seconds_remaining, frame),
             )
         )
     return out
@@ -223,7 +223,7 @@ def build_match(
     seconds_remaining = np.array([m.get("seconds_remaining", 0) for m in meta_frames], float)
 
     ball_frames = fd["frame_data"]["ball_data"]["frames"]
-    ball = BallTrack(t, _fill_gaps(np.array([_location(f) for f in ball_frames], np.float64)))
+    ball = BallTrack(t, fill_gaps(np.array([_location(f) for f in ball_frames], np.float64)))
 
     players, car_ids = _players(fd)
     car_pos = np.full((len(t), len(car_ids), 3), np.nan)

@@ -467,7 +467,7 @@ La notation est déterministe : même replay et même `scoring.yaml` donnent tou
 2. Trajectoires gardées **aux frames du fichier** (indice = numéro de frame, `t` = temps de la frame, qui ne commence pas à 0) et non rééchantillonnées à 30 Hz : `ball.npz` (balle ; une frame vide reprend la dernière position connue) et `players.npz` (voitures : `t` (N), `ids` (P), `x`, `y`, `z` de forme (N, P), NaN quand la voiture n'existe pas). Ainsi temps ↔ frame est exact pour `SeekReplay`.
 3. Identifiant d'un joueur : `Plateforme:id` (`Epic:…`, `Xbox:…`, `PlayStation:<online_id>`). Une touche sans joueur est attribuée à la voiture la plus proche de la balle dans l'équipe indiquée. Vitesse d'une touche : balle 2 frames après ; d'un but : maximum sur les 3 frames qui le précèdent. But en prolongation : le coup d'envoi qui le précède (balle posée au centre) a eu lieu chrono à 0 ; en prolongation `clock_s` compte le temps joué depuis ce coup d'envoi. Le joueur suivi est marqué par son pseudo (`mark_tracked`, sinon `E_PLAYER_NOT_FOUND`).
 4. Conversion des vitesses : 1 uu = 1 cm, donc km/h = uu/s x 0,036.
-5. Le résultat est normalisé en `MatchData`, indépendant du parseur ; le parseur de repli `rrrocket` (`rrrocket --network-parse`) produit le même modèle.
+5. Le résultat est normalisé en `MatchData`, indépendant du parseur ; le parseur de repli `rrrocket` (`rrrocket --network-parse`, v0.11.9) produit le même modèle à partir des données réseau brutes : positions par `ReplicatedRBState`, voiture → joueur par `Pawn:PlayerReplicationInfo`, touches par `Ball_TA:HitTeamNum` (voiture la plus proche de l'équipe), démos par `ReplicatedDemolishExtended`, passes par la hausse de `PRI_TA:MatchAssists` dans les 20 frames qui suivent un but, buts par l'en-tête `Goals`. Binaire rangé dans `%LOCALAPPDATA%\RLClipper\tools\rrrocket\` (chemin dans `rrrocket_path`). Sur les 14 replays locaux : mêmes buts (± 1 frame), mêmes démos, touches à ± 1.
 
 ### Détection des actions
 
@@ -782,6 +782,7 @@ Le spike répond à une question binaire : les commandes de replay de la Stats A
 - ~~Comment masquer la barre du replay, la jauge de boost et les pseudos ?~~ Touche H du jeu, à la main (spike, jour 4).
 - Les modules de `get_stats_events` de subtr-actor-py exposent-ils déjà les arrêts et les tirs, ce qui éviterait la détection maison ? (jalon 2)
 - Quelle police de titre et quelle bibliothèque de musiques libres embarquer par défaut ?
+- subtr-actor ne trouve que 33 des 49 passes décisives des en-têtes (rrrocket : 48). Faut-il compléter les passes de subtr-actor par celles de rrrocket quand il est installé ? (13/12/2026)
 
 ## Sources
 

@@ -52,7 +52,7 @@ def test_shot_default_speed() -> None:
         seek_t=47.0,
         rec_start_t=48.0,
         rec_end_t=54.0,
-        pov="ballcam",
+        pov="player",
         focus_player=None,
     )
     assert s.speed == 1.0

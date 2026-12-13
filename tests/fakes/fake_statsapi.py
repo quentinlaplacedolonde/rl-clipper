@@ -126,6 +126,8 @@ class FakeStatsApi:
             for mono_ns, msg in self.script:
                 if prev_ns is not None and self.time_scale > 0:
                     await asyncio.sleep((mono_ns - prev_ns) / 1e9 * self.time_scale)
+                else:
+                    await asyncio.sleep(0)  # rend la main : fermeture rapide des connexions
                 prev_ns = mono_ns
                 await ws.send(json.dumps(msg))
         except ConnectionClosed:

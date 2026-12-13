@@ -55,7 +55,7 @@ class Shot(BaseModel):
     seek_t: float  # t_start - marge (pre_roll_s, 1 s)
     rec_start_t: float
     rec_end_t: float
-    pov: Literal["player", "ballcam", "free"]
+    pov: Literal["player"]  # spike : ni ballcam ni caméra libre pilotable (F12 réduite)
     focus_player: str | None
     speed: float = 1.0  # 0.5 pour un ralenti
 

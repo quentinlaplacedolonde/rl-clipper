@@ -142,7 +142,7 @@ class Shot(BaseModel):  # un plan à filmer
     seek_t: float  # t_start - marge (1 s)
     rec_start_t: float
     rec_end_t: float
-    pov: Literal["player", "ballcam", "free"]
+    pov: Literal["player"]  # spike : ni ballcam ni caméra libre pilotable
     focus_player: str | None
     speed: float = 1.0  # 0.5 pour un ralenti
 
@@ -285,7 +285,7 @@ D'après la [documentation officielle](https://www.rocketleague.com/en/developer
 
 Les valeurs acceptées par `Perspective` et le format de `Focus` ne sont pas documentés : le spike les relève et les fige dans `capture/statsapi_constants.py`.
 
-**Résultats du spike (12/12/2026, EAC actif, version Epic)** : les commandes de replay marchent avec EAC. `Game.Frame` est le numéro de frame du fichier (identique à subtr-actor), `Game.Elapsed` le temps de cette frame, `Game.TimeSeconds` le chrono restant ; un replay a environ 19 à 22 frames/s, variable. Donc : un plan se positionne par **frame** (conversion temps → frame avec les temps des frames du fichier), jamais en supposant 30 frames/s. Le jeu ré-analyse `Data` sans échappements : aucune barre inverse dans les chaînes (chemins en `/`). Le WebSocket ne répond pas aux pings : client avec `ping_interval=None`. `Data` des événements entrants est une chaîne JSON à redécoder. `Focus` = `Shortcut` entier du joueur ; `Perspective` accepte `PlayerView`, `AutoCam`, `Fly`, `SoftAttach`, `HardAttach` ; pas de ballcam, caméra libre non pilotable, donc scénario « pas de caméra libre » : `pov` limité à `player` (F12 réduite). `SetHUDVisibility` laisse la barre d'avancement du replay et le nom du joueur à l'écran. Toute commande reçue est écrite dans `Launch.log` (`StatsAPI: CommandJson=…`). Détails : `spike/RESULTS.md`. La Stats API ne renvoie aucun accusé de réception : chaque commande est confirmée en observant `UpdateState` (frame qui saute après un seek, `bReplay` après un chargement).
+**Résultats du spike (12/12/2026, EAC actif, version Epic)** : les commandes de replay marchent avec EAC. `Game.Frame` est le numéro de frame du fichier (identique à subtr-actor), `Game.Elapsed` le temps de cette frame, `Game.TimeSeconds` le chrono restant ; un replay a environ 19 à 22 frames/s, variable. Donc : un plan se positionne par **frame** (conversion temps → frame avec les temps des frames du fichier), jamais en supposant 30 frames/s. Le jeu ré-analyse `Data` sans échappements : aucune barre inverse dans les chaînes (chemins en `/`). Le WebSocket ne répond pas aux pings : client avec `ping_interval=None`. `Data` des événements entrants est une chaîne JSON à redécoder. `Focus` = `Shortcut` entier du joueur ; `Perspective` accepte `PlayerView`, `AutoCam`, `Fly`, `SoftAttach`, `HardAttach` ; pas de ballcam, caméra libre non pilotable, donc scénario « pas de caméra libre » : `pov` limité à `player` (F12 réduite). `SetHUDVisibility` laisse à l'écran la barre de contrôle du replay (avec le nom du joueur suivi), la jauge de boost et les pseudos au-dessus des voitures (question ouverte). Toute commande reçue est écrite dans `Launch.log` (`StatsAPI: CommandJson=…`). Détails : `spike/RESULTS.md`. La Stats API ne renvoie aucun accusé de réception : chaque commande est confirmée en observant `UpdateState` (frame qui saute après un seek, `bReplay` après un chargement).
 
 **Capture (spike du 13/12/2026, ffmpeg `ddagrab` + `h264_nvenc`)** : sur 10 plans, horloge replay = horloge PC (pente 1,000, résidu ≤ 2 ms) une fois passé le calage de ~0,4 s qui suit chaque `SeekReplay` (`SEEK_SETTLE_S` = 0,5 s, couvert par le pré-roll). L'image filmée retarde de ~0,34 s sur l'instant prédit par la 1re image annoncée par `-progress` (`CAPTURE_LAG_S`, mesuré sur 3 touches et 1 but) : avec cette correction, coupe à ± 0,05 s. ffmpeg met 0,6 à 0,7 s à produire sa 1re image. `ddagrab` filme l'écran : le jeu doit rester au premier plan (une vidéo du bureau a été obtenue deux fois). **`gdigrab` est abandonné** (fenêtre introuvable 2 fois sur 3, image figée). Pas de son du jeu : ffmpeg n'a pas d'entrée WASAPI et aucun périphérique de bouclage n'existe ; plan muet, musique seule. Environ 326 Mo par minute de rush. En lecture de replay, le ralenti de but est sauté : `Elapsed` bondit de ~8,7 s environ 3 s après `GoalScored`, un plan doit finir avant. `SetGameSpeed 0.5` donne une pente de 0,5 pendant l'enregistrement.
 
@@ -770,13 +770,16 @@ Le spike répond à une question binaire : les commandes de replay de la Stats A
 - **Tout marche avec EAC** : la conception ci-dessus s'applique telle quelle.
 - **Marche seulement sans EAC** : ajout d'une vérification « jeu lancé en mode rendu » dans `env`, et d'un guide dans l'interface ; aucun autre module ne change.
 - **Pas de caméra libre ou pas de vitesse** : `pov` limité à `player`/`ballcam`, ralenti fait au montage ; F12 réduite.
+
+**Scénario retenu au spike (13/12/2026)** : tout marche avec EAC, sauf la caméra : pas de ballcam ni de caméra libre pilotable, donc `pov` limité à `player`. La vitesse marche : le ralenti reste fait en jeu (`SetGameSpeed`). Capture ffmpeg `ddagrab` seule.
 - **Commandes de replay inutilisables** : la Capture est remplacée par un `VideoImporter` qui découpe un enregistrement existant de la partie, aligné sur le replay par les événements de but ; Analyse, Notation et Montage restent identiques, grâce au format `capture.json` commun.
 
 ## Questions ouvertes
 
-- Les commandes de replay fonctionnent-elles avec EAC actif ? (spike, jour 2)
-- Quelles valeurs accepte `ChangePOV.Perspective`, et existe-t-il une caméra libre pilotable en position et angle ? (spike, jour 3)
-- `Game.Frame` dans `UpdateState` pendant un replay correspond-il exactement aux frames du fichier lues par subtr-actor-py, ou faut-il passer par `TimeSeconds` ? (spike, jour 2)
+- ~~Les commandes de replay fonctionnent-elles avec EAC actif ?~~ Oui (spike, jour 2).
+- ~~Quelles valeurs accepte `ChangePOV.Perspective`, et existe-t-il une caméra libre pilotable ?~~ `PlayerView`, `AutoCam`, `Fly`, `SoftAttach`, `HardAttach` ; pas de caméra libre pilotable (spike, jour 3).
+- ~~`Game.Frame` correspond-il aux frames du fichier lues par subtr-actor-py ?~~ Oui, exactement (spike, jour 2).
+- Comment masquer la barre de contrôle du replay, la jauge de boost et les pseudos que `SetHUDVisibility` laisse à l'écran ? (spike, jour 4)
 - Les modules de `get_stats_events` de subtr-actor-py exposent-ils déjà les arrêts et les tirs, ce qui éviterait la détection maison ? (jalon 2)
 - Quelle police de titre et quelle bibliothèque de musiques libres embarquer par défaut ?
 
